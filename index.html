@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clases de Guardia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky progress/filter bar over a vertical timeline by month; evaluation markers sit between classes like chart dividers. Status colors borrow from triage. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#16212c; --muted:#5b6876; --line:#d5dbe2;
+  --accent:#b3261e; --accent-soft:#fbe9e7;
+  --st-0:#8a96a3; --st-1:#1f6fd1; --st-2:#c98a00; --st-3:#1e8a4c;
+  --st-1-soft:#e3eefc; --st-2-soft:#fff3d6; --st-3-soft:#e1f4e8;
+  --note:#fff8e6; --note-line:#e7c76a;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#18212a; --ink:#e6ebf0; --muted:#97a4b1; --line:#2a3642;
+  --accent:#ff7b6e; --accent-soft:#3a1d1b;
+  --st-0:#6f7d8a; --st-1:#6aa8ff; --st-2:#f0b73a; --st-3:#4cc98a;
+  --st-1-soft:#17304f; --st-2-soft:#3b2f12; --st-3-soft:#143826;
+  --note:#2a2414; --note-line:#7a6528; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --ink:#e6ebf0; --muted:#97a4b1; --line:#2a3642;
+  --accent:#ff7b6e; --accent-soft:#3a1d1b;
+  --st-0:#6f7d8a; --st-1:#6aa8ff; --st-2:#f0b73a; --st-3:#4cc98a;
+  --st-1-soft:#17304f; --st-2-soft:#3b2f12; --st-3-soft:#143826;
+  --note:#2a2414; --note-line:#7a6528; color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header.top .wrap{padding-block:12px 10px;display:grid;gap:10px}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.55rem;letter-spacing:.01em;margin:0;line-height:1.1;text-wrap:balance}
+h1 small{display:block;font-family:var(--f-body);font-weight:500;font-size:.78rem;color:var(--muted);letter-spacing:.02em}
+.count{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.count b{color:var(--ink);font-size:1.05rem}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%;transition:width .3s}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;font:500 .8rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip:focus-visible,.seg button:focus-visible,a.btn:focus-visible{outline:2px solid var(--st-1);outline-offset:2px}
+.sep{flex:none;width:1px;background:var(--line);margin:2px 2px}
+main .wrap{padding-block:8px 48px}
+.month{margin-top:22px}
+.month h2{font-family:var(--f-display);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.month h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:58px 1fr;overflow:hidden}
+.date{border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-block:12px;gap:2px;position:relative}
+.date::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--stc,var(--st-0))}
+.date .d{font-family:var(--f-display);font-weight:700;font-size:1.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.date .m{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.body{padding:12px 14px;display:grid;gap:8px;min-width:0}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.num{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.tag{border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.72rem;white-space:nowrap}
+h3{font-family:var(--f-display);font-weight:600;font-size:1.25rem;line-height:1.15;margin:0;text-wrap:balance}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 .82rem var(--f-body);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:6px 10px}
+a.btn svg{width:13px;height:13px;fill:currentColor}
+.material{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
+.material svg{flex:none;width:14px;height:14px;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2}
+.note{background:var(--note);border-left:3px solid var(--note-line);border-radius:4px;padding:8px 10px;font-size:.85rem}
+.note b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:500 .78rem var(--f-body);background:transparent;color:var(--muted);border:0;border-right:1px solid var(--line);padding:7px 2px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"][data-s="0"]{background:var(--line);color:var(--ink)}
+.seg button[aria-pressed="true"][data-s="1"]{background:var(--st-1-soft);color:var(--st-1);font-weight:600}
+.seg button[aria-pressed="true"][data-s="2"]{background:var(--st-2-soft);color:var(--st-2);font-weight:600}
+.seg button[aria-pressed="true"][data-s="3"]{background:var(--st-3-soft);color:var(--st-3);font-weight:600}
+.eval{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px dashed var(--accent);border-radius:10px;color:var(--accent);font-size:.85rem;background:transparent}
+.eval svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.eval strong{font-family:var(--f-display);font-size:1rem;letter-spacing:.02em}
+.eval span{color:var(--muted)}
+.pend{background:transparent;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.pend h3{font-size:1.1rem}
+.pend p{margin:0;font-size:.85rem;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+.foot{margin-top:28px;font-size:.78rem;color:var(--muted);display:grid;gap:4px}
+.acct:empty{display:none}
+.acct{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.acct form{display:flex;gap:6px;flex-basis:100%;min-width:0;flex-wrap:wrap}
+.acct input{flex:1;min-width:160px;font:inherit;font-size:.85rem;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.acct button{font:600 .8rem var(--f-body);border:0;border-radius:6px;padding:6px 12px;background:var(--ink);color:var(--surface);cursor:pointer}
+.acct button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.acct > span:last-child:not(.who){flex-basis:100%}
+.acct .priv{flex-basis:100%;font-size:.75rem}
+.acct .who{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="title-row">
+      <h1>Manejo de patología prevalente en guardia<small>Posgrado · Hospital Pirovano · 2026</small></h1>
+      <div class="count" id="count"><b>0</b>/23 repasadas</div>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="filters" role="toolbar" aria-label="Filtros">
+      <button class="chip" id="f-all" data-f="all" aria-pressed="true">Todas</button>
+      <button class="chip" id="f-s0" data-f="s0" aria-pressed="false">Pendientes</button>
+      <button class="chip" id="f-s1" data-f="s1" aria-pressed="false">Vistas</button>
+      <button class="chip" id="f-s2" data-f="s2" aria-pressed="false">Estudiadas</button>
+      <button class="chip" id="f-s3" data-f="s3" aria-pressed="false">Repasadas</button>
+      <span class="sep"></span>
+      <button class="chip" id="f-b1" data-b="1" aria-pressed="false">Bloque 1</button>
+      <button class="chip" id="f-b2" data-b="2" aria-pressed="false">Bloque 2</button>
+      <button class="chip" id="f-b3" data-b="3" aria-pressed="false">Bloque 3</button>
+      <button class="chip" id="f-b4" data-b="4" aria-pressed="false">Bloque 4</button>
+    </div>
+  </div>
+</header>
+
+<main><div class="wrap"><div class="acct" id="acct"></div><div id="root"></div></div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ===== Configuración de Supabase (la anon key es pública por diseño) =====
+const SUPABASE_URL = "https://ubyayqdnfoqfqdbrjycq.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVieWF5cWRuZm9xZnFkYnJqeWNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MjA1NzksImV4cCI6MjExMTQ5NjU3OX0.srEs8LTFmqxrvfk4WEngTrgL_i0Tm226pNDKQE9nkkI";
+// ================================================================================
+const YT = "https://youtu.be/";
+const AULAS = [
+ {n:1, d:"2026-08-05", t:"RCP", v:[["Parte 1","PbIflxm8WCQ"],["Parte 2","jPJEzhNoXJA"]]},
+ {n:2, d:"2026-08-14", t:"Shock", v:[["Parte 1","2dNuUVKhFv0"],["Parte 2","NE0Na7LADBw"]]},
+ {n:3, d:"2026-08-22", t:"Dolor torácico", v:[["Video","Bvsw3lLR_t0"]]},
+ {n:4, d:"2026-08-24", t:"Síncope", v:[["Video","F3Wn5rP_05M"]]},
+ {n:5, d:"2026-08-24", t:"TEP", v:[["Video","Y6-8ZshEZUU"]]},
+ {n:6, d:"2026-08-29", t:"Politrauma", sub:"Abordaje inicial del politrauma", v:[["Video","RnohRrHsfEw"]],
+   note:{h:"Fe de erratas · torniquete", txt:"Máximo 2 h, reevaluar cada 30 min (relatos militares de hasta 6 h). Isquemia >4 h: salvataje 57,1% y mortalidad 7,1% vs <2 h. Complicaciones neurológicas entre 109 y 180 min, raras antes de 70 min. Dejarlo visible, anotar la hora y NO aflojarlo de forma intermitente."}},
+ {n:7, d:"2026-08-29", t:"Vía aérea", v:[["Parte 1","9-bOwFFIBmQ"],["Parte 2","KRAhV2YL5hY"]]},
+ {n:8, d:"2026-09-09", t:"Cefalea", v:[["Video","7nzzF2osXFg"]]},
+ {n:9, d:"2026-09-13", t:"ACV isquémico", v:[["Video","kiztiJui8x8"]]},
+ {n:10,d:"2026-09-16", t:"TEC y trauma raquimedular", v:[["Video","5VbtJ_7EaiQ"]], mat:"Diapositivas en PDF (TEC y Raquimedular) en el Classroom."},
+ {n:11,d:"2026-09-16", t:"Abdomen agudo", v:[["Video","srOLehmVf60"]]},
+ {n:12,d:"2026-09-26", t:"Uso de VNI", v:[["Parte 1","ZFgx2EzIUAs"],["Parte 2","uYNN2Kvt0cA"],["Parte 3","bFubYwjVa7I"]]},
+ {n:13,d:"2026-09-26", t:"Asma y EPOC", v:[], mat:"Sin video: clase narrada en PowerPoint. Descargá el PPT del Classroom.",
+   note:{h:"Respuesta de la coordinación · 9/10", txt:"Prednisona (Deltisona) 40 mg o equivalente por 5–7 días al alta, en asma y EPOC. Alta en asma: budesonida/formoterol (priorizar CI). Alta en EPOC: según GOLD, triple o al menos LABA+LAMA; CI en EPOC solo en ciertas circunstancias."}},
+ {n:14,d:"2026-10-02", t:"RCP y convulsiones en pediatría", v:[], mat:"Sin video: clase narrada en PowerPoint. Descargá el PPT del Classroom."},
+ {n:15,d:"2026-10-13", t:"Traumatología", v:[["Parte 1","qMPqbmDyi7Q"],["Parte 2","D0rziCrTPrs"]]},
+ {n:16,d:"2026-10-13", t:"Hiperglucemia e hipoglucemia en emergencias", v:[], mat:"Sin video: clase en PowerPoint en el Classroom. Descargá la versión PPT.",
+   note:{h:"Pregunta abierta en el Classroom", txt:"Un alumno preguntó por agregar 2 ampollas de NaCl a cada Baxter de dextrosa (¿qué concentración? ¿vale para Dx10% y Dx25%?). Revisá en el Classroom si ya respondieron."}},
+ {n:17,d:"2026-10-13", t:"CAD y EHH", v:[], mat:"Sin video: clase narrada en “CAD Y EHH video.ppsx” (el audio solo funciona con Microsoft Office u Office online). Complementario: revisión de las guías ADA, link de ResearchGate en el Classroom."},
+ {n:18,d:"2026-10-21", t:"Medio interno", v:[["Video","82raVZ0h2Ys"]]},
+ {n:19,d:"2026-10-22", t:"Lesión renal aguda", v:[["Video","KzA_n6T4OGc"]]},
+ {n:20,d:"2026-10-31", t:"Urgencias en salud mental", v:[["Video","ueLsbDqyFls"]]},
+ {n:21,d:"2026-11-11", t:"Patología urológica en urgencias", v:[["Video","Box6SZ6LjGg"]]},
+ {n:22,d:"2026-11-25", t:"Abdomen agudo ginecológico", v:[], mat:"Sin video: clase en PowerPoint (“Clase Guardia…”) en el Classroom. Descargá el PPT."},
+ {n:23,d:"2026-11-25", t:"Gastroenterología", v:[["Video","9mvKfIMYkR0"]]},
+];
+const PENDENTES = ["Intoxicaciones","Quemados"];
+// Evaluations every 4 weeks from 16/9; a class belongs to the first evaluation dated after it.
+const EVALS = [
+ {b:1, d:"2026-09-16", label:"Primera evaluación", exact:true},
+ {b:2, d:"2026-10-14", label:"Segunda evaluación"},
+ {b:3, d:"2026-11-11", label:"Tercera evaluación"},
+ {b:4, d:"2026-12-09", label:"Cuarta evaluación"},
+];
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESES_LONG = {"08":"Agosto","09":"Septiembre","10":"Octubre","11":"Noviembre","12":"Diciembre"};
+const ST = ["Pendiente","Vista","Estudiada","Repasada"];
+const blockOf = d => (EVALS.find(e => d < e.d) || EVALS[EVALS.length-1]).b;
+AULAS.forEach(a => a.b = blockOf(a.d));
+const fmt = d => { const [y,m,dd] = d.split("-"); return {d:dd, m:MESES[+m-1], short:`${+dd}/${+m}`}; };
+
+let status = {};      // { "1": 2, ... }
+let filt = {s:"all", b:null};
+const LS = "aulas-guardia-status-v1";
+try { status = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch(e) {}
+
+let sb = null, session = null, writing = false, pending = false;
+async function save(){
+  try { localStorage.setItem(LS, JSON.stringify(status)); } catch(e) {}
+  if (!sb || !session) return;
+  if (writing){ pending = true; return; }
+  writing = true;
+  try {
+    const { error } = await sb.from("progresso").upsert({ user_id: session.user.id, status: {...status}, updated_at: new Date().toISOString() });
+    if (error) console.warn(error.message);
+  } catch(e) {}
+  writing = false;
+  if (pending){ pending = false; save(); }
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svg = (paths, vb="0 0 24 24") => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox", vb); s.setAttribute("aria-hidden","true"); s.innerHTML = paths; return s; };
+const ICON_PLAY = '<path d="M7 4.5v15l12-7.5z"/>';
+const ICON_FILE = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>';
+const ICON_CHECK = '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>';
+
+function stOf(n){ return status[n] || 0; }
+function visible(a){
+  if (filt.b && a.b !== filt.b) return false;
+  if (filt.s !== "all" && stOf(a.n) !== +filt.s.slice(1)) return false;
+  return true;
+}
+
+function card(a){
+  const s = stOf(a.n), f = fmt(a.d);
+  const c = el("article","card"); c.style.setProperty("--stc", `var(--st-${s})`);
+  const dt = el("div","date"); dt.append(el("span","d",f.d), el("span","m",f.m)); c.append(dt);
+  const b = el("div","body");
+  const meta = el("div","meta");
+  meta.append(el("span","num",`Clase ${String(a.n).padStart(2,"0")}`), el("span","tag",`Bloque ${a.b}${a.b===1?"":" ≈"}`));
+  b.append(meta, el("h3",null,a.t));
+  if (a.sub) b.append(el("div","material",a.sub));
+  if (a.v.length){
+    const l = el("div","links");
+    a.v.forEach(([lab,id]) => { const x = el("a","btn"); x.href = YT+id; x.target = "_blank"; x.rel = "noopener"; x.append(svg(ICON_PLAY), document.createTextNode(lab)); l.append(x); });
+    b.append(l);
+  }
+  if (a.mat){ const m = el("div","material"); m.append(svg(ICON_FILE), el("span",null,a.mat)); b.append(m); }
+  if (a.note){ const n = el("div","note"); n.append(el("b",null,a.note.h), document.createTextNode(a.note.txt)); b.append(n); }
+  const seg = el("div","seg"); seg.setAttribute("role","group"); seg.setAttribute("aria-label",`Estado de la clase ${a.n}`);
+  ST.forEach((lab,i) => { const bt = el("button",null,lab); bt.type="button"; bt.id=`st-${a.n}-${i}`; bt.dataset.s=i; bt.setAttribute("aria-pressed", String(i===s));
+    bt.onclick = () => { if (stOf(a.n)===i) return; if (i===0) delete status[a.n]; else status[a.n]=i; save(); render(); };
+    seg.append(bt); });
+  b.append(seg); c.append(b);
+  return c;
+}
+function evalRow(e){
+  const r = el("div","eval"); r.append(svg(ICON_CHECK));
+  const t = el("div"); t.append(el("strong",null,`${e.label} · ${fmt(e.d).short}${e.exact?"":" (≈)"}`), document.createElement("br"), el("span",null,`Multiple choice del bloque ${e.b}, abierto 1 semana${e.exact?"":". Fecha estimada por la ventana de 4 semanas"}`));
+  r.append(t); return r;
+}
+
+function render(){
+  // progress
+  const cnt = [0,0,0,0]; AULAS.forEach(a => cnt[stOf(a.n)]++);
+  const total = AULAS.length;
+  const count = document.getElementById("count"); count.textContent = "";
+  count.append(el("b",null,String(cnt[3])), document.createTextNode(`/${total} repasadas`));
+  const bar = document.getElementById("bar"); bar.textContent = "";
+  [3,2,1].forEach(i => { const sp = el("span"); sp.style.width = (cnt[i]/total*100)+"%"; sp.style.background = `var(--st-${i})`; bar.append(sp); });
+  const lg = document.getElementById("legend"); lg.textContent = "";
+  [1,2,3,0].forEach(i => { const x = el("span"); const dot = el("i"); dot.style.background = `var(--st-${i})`; x.append(dot, document.createTextNode(`${ST[i]} ${cnt[i]}`)); lg.append(x); });
+  document.querySelectorAll(".chip[data-f]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f===filt.s)));
+  document.querySelectorAll(".chip[data-b]").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.b===filt.b)));
+
+  // timeline: classes and evaluation markers ordered by date, grouped by month
+  const items = [];
+  AULAS.forEach(a => { if (visible(a)) items.push({d:a.d, k:0, a}); });
+  EVALS.forEach(e => { if (!filt.b || filt.b===e.b) items.push({d:e.d, k:-1, e}); });
+  items.sort((x,y) => x.d < y.d ? -1 : x.d > y.d ? 1 : x.k - y.k);
+  const root = document.getElementById("root"); root.textContent = "";
+  if (!items.some(i => i.a)){ root.append(el("p","empty","No hay clases con ese filtro.")); }
+  let cur = null, list = null;
+  items.forEach(it => {
+    const m = it.d.slice(5,7);
+    if (m !== cur){
+      cur = m; const sec = el("section","month");
+      const n = items.filter(i => i.a && i.d.slice(5,7)===m).length;
+      sec.append(el("h2",null, `${MESES_LONG[m]}${n?` · ${n} clase${n>1?"s":""}`:""}`));
+      list = el("div","list"); sec.append(list); root.append(sec);
+    }
+    list.append(it.a ? card(it.a) : evalRow(it.e));
+  });
+  if (!filt.b && filt.s==="all"){
+    const sec = el("section","month"); sec.append(el("h2",null,"Pendientes de publicación"));
+    const l = el("div","list");
+    PENDENTES.forEach(p => { const d = el("div","pend"); d.append(el("h3",null,p), el("p",null,"Todavía no publicada en el Classroom.")); l.append(d); });
+    const fin = el("div","eval"); fin.append(svg(ICON_CHECK)); const t = el("div"); t.append(el("strong",null,"Examen integrador final"), document.createElement("br"), el("span",null,"Certificado = aprobar el examen + presentismo (las evaluaciones mensuales cuentan como presente).")); fin.append(t); l.append(fin);
+    sec.append(l); root.append(sec);
+  }
+  const foot = el("div","foot");
+  foot.append(el("span",null,"Los bloques marcados con ≈ son estimados por ventanas de 4 semanas desde la Primera evaluación (16/9)."), el("span",null, session ? "Tu progreso se guarda en tu cuenta y se sincroniza entre dispositivos." : "Sin iniciar sesión, el progreso se guarda solo en este navegador."));
+  root.append(foot);
+}
+
+document.querySelectorAll(".chip[data-f]").forEach(c => c.onclick = () => { filt.s = c.dataset.f; render(); });
+document.querySelectorAll(".chip[data-b]").forEach(c => c.onclick = () => { const b = +c.dataset.b; filt.b = filt.b===b ? null : b; render(); });
+render();
+
+const clean = r => { const c = {}; Object.entries(r || {}).forEach(([k,v]) => { const n = +v; if (n>=1 && n<=3) c[k]=n; }); return c; };
+let mode = "login"; // login | signup | forgot | newpass
+function renderAcct(msg){
+  const box = document.getElementById("acct"); box.textContent = "";
+  if (!sb){ return; }
+  if (session && mode !== "newpass"){
+    box.append(el("span",null,"Sesión iniciada como"), el("span","who",session.user.email || ""));
+    const out = el("button","ghost","Salir"); out.type = "button"; out.id = "logout";
+    out.onclick = async () => { await sb.auth.signOut(); };
+    box.append(out);
+    if (msg) box.append(el("span",null,msg));
+    return;
+  }
+  const f = el("form"); f.id = "auth-form";
+  const em = el("input"); em.type = "email"; em.id = "email"; em.required = true; em.placeholder = "Mail"; em.autocomplete = "email";
+  const pw = el("input"); pw.type = "password"; pw.id = "password"; pw.required = true; pw.minLength = 6;
+  pw.placeholder = mode === "login" ? "Contraseña" : "Contraseña nueva (mín. 6)";
+  pw.autocomplete = mode === "login" ? "current-password" : "new-password";
+  const go = el("button", null, {login:"Entrar", signup:"Crear cuenta", forgot:"Enviar mail", newpass:"Guardar contraseña"}[mode]); go.type = "submit"; go.id = "auth-submit";
+  if (mode !== "newpass") f.append(em);
+  if (mode !== "forgot") f.append(pw);
+  f.append(go); box.append(f);
+  const links = el("span");
+  const sw = (lab, m) => { const x = el("button","ghost",lab); x.type = "button"; x.onclick = () => { mode = m; renderAcct(); }; links.append(x, document.createTextNode(" ")); };
+  if (mode === "login"){ sw("Crear cuenta","signup"); sw("Olvidé mi contraseña","forgot"); }
+  else if (mode !== "newpass"){ sw("Ya tengo cuenta","login"); }
+  box.append(links);
+  box.append(el("span","priv","Tu mail se usa solo para entrar. El administrador ve la lista de mails registrados, pero nadie ve el progreso de otra persona."));
+  if (msg) box.append(el("span",null,msg));
+  const back = location.origin + location.pathname;
+  f.onsubmit = async ev => {
+    ev.preventDefault(); go.disabled = true;
+    let r, ok;
+    if (mode === "login"){
+      r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
+      ok = null;
+    } else if (mode === "signup"){
+      r = await sb.auth.signUp({ email: em.value.trim(), password: pw.value, options: { emailRedirectTo: back } });
+      ok = "Cuenta creada. Abrí el mail de confirmación para activar el login (fijate también en spam).";
+      if (!r.error) mode = "login";
+    } else if (mode === "forgot"){
+      r = await sb.auth.resetPasswordForEmail(em.value.trim(), { redirectTo: back });
+      ok = "Si el mail está registrado, te llega un link para crear una contraseña nueva.";
+      if (!r.error) mode = "login";
+    } else {
+      r = await sb.auth.updateUser({ password: pw.value });
+      ok = "Contraseña actualizada.";
+      if (!r.error) mode = "login";
+    }
+    go.disabled = false;
+    let err = r.error && r.error.message;
+    if (err && /invalid login/i.test(err)) err = "Mail o contraseña incorrectos.";
+    if (err && /not confirmed/i.test(err)) err = "Falta confirmar el mail: abrí el link que te llegó a la casilla.";
+    renderAcct(err ? "Error: " + err : ok);
+  };
+}
+async function loadRemote(){
+  const { data, error } = await sb.from("progresso").select("status").eq("user_id", session.user.id).maybeSingle();
+  if (error){ console.warn(error.message); return; }
+  if (data){ status = clean(data.status); try { localStorage.setItem(LS, JSON.stringify(status)); } catch(e) {} }
+  else if (Object.keys(status).length){ save(); }
+  render();
+}
+if (window.supabase && !SUPABASE_URL.startsWith("COLE_")){
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((event, s) => {
+    const before = session?.user?.id; session = s;
+    if (event === "PASSWORD_RECOVERY") mode = "newpass";
+    if (event === "SIGNED_OUT"){ status = {}; try { localStorage.removeItem(LS); } catch(e) {} }
+    renderAcct(); render();
+    if (s && s.user.id !== before) setTimeout(loadRemote, 0);
+  });
+}
+</script>
+</body>
+</html>
