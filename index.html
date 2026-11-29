@@ -100,11 +100,32 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
 .acct > span:last-child:not(.who){flex-basis:100%}
 .acct .priv{flex-basis:100%;font-size:.75rem}
 .acct .who{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gate-card{width:100%;max-width:420px;display:grid;gap:12px}
+.gate-kicker{margin:0;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.gate-title{font-family:var(--f-display);font-weight:700;font-size:2rem;line-height:1.05;margin:0;text-wrap:balance}
+.gate-lead{margin:0;color:var(--muted)}
+.gate .acct{margin-top:4px}
+.skip{font:600 .9rem var(--f-body);background:transparent;border:1px dashed var(--line);color:var(--ink);border-radius:8px;padding:10px;cursor:pointer}
+.skip:focus-visible{outline:2px solid var(--st-1);outline-offset:2px}
+.gate-note{margin:0;font-size:.78rem;color:var(--muted);text-align:center}
+.acct .line{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){.bar span{transition:none}}
 </style>
 </head>
 <body>
 
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-kicker">Posgrado · Hospital Pirovano</p>
+    <h1 class="gate-title">Manejo de patología prevalente en guardia</h1>
+    <p class="gate-lead">Iniciá sesión para guardar tu progreso en las 23 clases y verlo igual en el celu y en la compu.</p>
+    <div class="acct" id="gate-acct"></div>
+    <button type="button" class="skip" id="skip">Seguir sin iniciar sesión</button>
+    <p class="gate-note">Sin sesión, el progreso queda guardado solo en este navegador.</p>
+  </div>
+</section>
+<div id="app">
 <header class="top">
   <div class="wrap">
     <div class="title-row">
@@ -129,6 +150,7 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
 </header>
 
 <main><div class="wrap"><div class="acct" id="acct"></div><div id="root"></div></div></main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -289,17 +311,30 @@ render();
 
 const clean = r => { const c = {}; Object.entries(r || {}).forEach(([k,v]) => { const n = +v; if (n>=1 && n<=3) c[k]=n; }); return c; };
 let mode = "login"; // login | signup | forgot | newpass
-function renderAcct(msg){
+const GUEST = "aulas-guardia-invitado";
+let guest = false; try { guest = localStorage.getItem(GUEST) === "1"; } catch(e) {}
+function setGuest(v){ guest = v; try { v ? localStorage.setItem(GUEST,"1") : localStorage.removeItem(GUEST); } catch(e) {} }
+function showGate(on){ document.getElementById("gate").hidden = !on; document.getElementById("app").hidden = on; if (on) window.scrollTo(0,0); }
+function renderMainAcct(){
   const box = document.getElementById("acct"); box.textContent = "";
-  if (!sb){ return; }
-  if (session && mode !== "newpass"){
+  if (!sb) return;
+  if (session){
     box.append(el("span",null,"Sesión iniciada como"), el("span","who",session.user.email || ""));
     const out = el("button","ghost","Salir"); out.type = "button"; out.id = "logout";
     out.onclick = async () => { await sb.auth.signOut(); };
     box.append(out);
-    if (msg) box.append(el("span",null,msg));
-    return;
+  } else {
+    box.append(el("span","line","Estás sin sesión: tu progreso se guarda solo en este navegador."));
+    const li = el("button",null,"Iniciar sesión"); li.type = "button"; li.id = "open-login";
+    li.onclick = () => { setGuest(false); mode = "login"; renderAcct(); showGate(true); };
+    box.append(li);
   }
+}
+function renderAcct(msg){
+  renderMainAcct();
+  const box = document.getElementById("gate-acct"); box.textContent = "";
+  if (!sb){ return; }
+  if (session && mode !== "newpass") return;
   const f = el("form"); f.id = "auth-form";
   const em = el("input"); em.type = "email"; em.id = "email"; em.required = true; em.placeholder = "Mail"; em.autocomplete = "email";
   const pw = el("input"); pw.type = "password"; pw.id = "password"; pw.required = true; pw.minLength = 6;
@@ -334,7 +369,7 @@ function renderAcct(msg){
     } else {
       r = await sb.auth.updateUser({ password: pw.value });
       ok = "Contraseña actualizada.";
-      if (!r.error) mode = "login";
+      if (!r.error){ mode = "login"; showGate(false); }
     }
     go.disabled = false;
     let err = r.error && r.error.message;
@@ -356,10 +391,16 @@ if (window.supabase && !SUPABASE_URL.startsWith("COLE_")){
     const before = session?.user?.id; session = s;
     if (event === "PASSWORD_RECOVERY") mode = "newpass";
     if (event === "SIGNED_OUT"){ status = {}; try { localStorage.removeItem(LS); } catch(e) {} }
+    if (event === "SIGNED_OUT") setGuest(false);
     renderAcct(); render();
+    showGate((!session && !guest) || mode === "newpass");
     if (s && s.user.id !== before) setTimeout(loadRemote, 0);
   });
+  // First paint: show the login screen unless a saved session or the guest choice exists.
+  let hasToken = false; try { hasToken = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch(e) {}
+  if (!hasToken && !guest){ renderAcct(); showGate(true); }
 }
+document.getElementById("skip").onclick = () => { setGuest(true); showGate(false); renderMainAcct(); };
 </script>
 </body>
 </html>
