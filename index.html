@@ -113,6 +113,63 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
 .skip:focus-visible{outline:2px solid var(--st-1);outline-offset:2px}
 .gate-note{margin:0;font-size:.78rem;color:var(--muted);text-align:center}
 .acct .line{flex:1;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.tab{font:600 .9rem var(--f-body);background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:6px 12px 8px;cursor:pointer}
+.tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--st-1);outline-offset:2px}
+.avisos{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.avisos-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.avisos-head h2{font-family:var(--f-display);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;margin:0}
+.linkbtn{font:500 .8rem var(--f-body);background:transparent;border:0;color:var(--st-1);cursor:pointer;padding:2px 0;text-decoration:underline}
+.aviso{display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.aviso:first-of-type{border-top:0;padding-top:0}
+.aviso-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.72rem;color:var(--muted)}
+.aviso-tipo{font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.badge-new{background:var(--accent);color:var(--surface);border-radius:4px;padding:1px 6px;font-weight:600;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em}
+.aviso h3{font-size:1.05rem}
+.aviso p{margin:0;font-size:.88rem;white-space:pre-line;overflow-wrap:anywhere}
+.note.aviso-card{background:var(--accent-soft);border-left-color:var(--accent)}
+.note.aviso-card p{margin:2px 0 0;white-space:pre-line}
+.admin{display:grid;gap:18px;padding-block:14px 48px}
+.admin h2{font-family:var(--f-display);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;color:var(--muted);margin:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:2px}
+.tile b{font-family:var(--f-display);font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:.78rem;color:var(--muted)}
+.brow{display:grid;grid-template-columns:72px 1fr 44px;gap:8px;align-items:center;font-size:.82rem;font-variant-numeric:tabular-nums}
+.brow .bar{height:10px}
+.rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rank ol{margin:4px 0 0;padding-left:20px;font-size:.88rem;display:grid;gap:2px}
+.tbl-wrap{overflow-x:auto}
+table.tbl{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left;white-space:normal;min-width:160px}
+.tbl th{font-weight:600;color:var(--muted);font-size:.75rem}
+.form{display:grid;gap:8px}
+.form label{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
+.form input,.form select,.form textarea{font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.form textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-main{font:600 .85rem var(--f-body);border:0;border-radius:6px;padding:8px 14px;background:var(--ink);color:var(--surface);cursor:pointer}
+.btn-ghost{font:600 .85rem var(--f-body);border:1px solid var(--line);border-radius:6px;padding:8px 14px;background:transparent;color:var(--ink);cursor:pointer}
+.btn-danger{font:600 .8rem var(--f-body);border:1px solid var(--accent);border-radius:6px;padding:6px 10px;background:transparent;color:var(--accent);cursor:pointer}
+.btn-danger.armed{background:var(--accent);color:var(--surface)}
+.mio-top{grid-template-columns:auto 1fr;align-items:center;gap:18px}
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center}
+.ring-hole{width:92px;height:92px;border-radius:50%;background:var(--surface);display:grid;place-content:center;text-align:center}
+.ring-hole b{font-family:var(--f-display);font-size:1.7rem;line-height:1}
+.ring-hole span{font-size:.72rem;color:var(--muted)}
+.mio-leg{display:grid;gap:6px;font-size:.88rem;min-width:0}
+.mio-leg div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}
+.mio-leg i{width:10px;height:10px;border-radius:2px}
+.mio-leg b{font-variant-numeric:tabular-nums}
+.mio-eval{margin:0;font-family:var(--f-display);font-size:1.15rem;font-weight:600}
+.mio-falta{margin:0;padding-left:18px;font-size:.85rem;display:grid;gap:2px}
+.admin-msg{font-size:.85rem;color:var(--muted)}
+.admin-msg.err{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.bar span{transition:none}}
 </style>
 </head>
@@ -131,10 +188,16 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
 <div id="app">
 <header class="top">
   <div class="wrap">
+    <nav class="tabs" id="tabs" aria-label="Secciones">
+      <button type="button" class="tab" id="tab-clases" aria-pressed="true">Clases</button>
+      <button type="button" class="tab" id="tab-mio" aria-pressed="false">Mi progreso</button>
+      <button type="button" class="tab" id="tab-admin" aria-pressed="false" hidden>Admin</button>
+    </nav>
     <div class="title-row">
       <h1>Manejo de patología prevalente en guardia<small>Posgrado · Hospital Pirovano · 2026</small></h1>
       <div class="count" id="count"><b>0</b>/23 repasadas</div>
     </div>
+    <div class="clases-head" id="clases-head">
     <div class="bar" id="bar" aria-hidden="true"></div>
     <div class="legend" id="legend"></div>
     <div class="filters" role="toolbar" aria-label="Filtros">
@@ -149,10 +212,11 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
       <button class="chip" id="f-b3" data-b="3" aria-pressed="false">Bloque 3</button>
       <button class="chip" id="f-b4" data-b="4" aria-pressed="false">Bloque 4</button>
     </div>
+    </div>
   </div>
 </header>
 
-<main><div class="wrap"><div class="acct" id="acct"></div><div id="root"></div></div></main>
+<main><div class="wrap"><div class="acct" id="acct"></div><div id="clases-view"><section class="avisos" id="avisos" hidden></section><div id="root"></div></div><section class="admin" id="mio" hidden></section><section class="admin" id="admin" hidden></section></div></main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -161,6 +225,8 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
 const SUPABASE_URL = "https://ubyayqdnfoqfqdbrjycq.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVieWF5cWRuZm9xZnFkYnJqeWNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MjA1NzksImV4cCI6MjExMTQ5NjU3OX0.srEs8LTFmqxrvfk4WEngTrgL_i0Tm226pNDKQE9nkkI";
 // ================================================================================
+var TIPOS = {fe_de_erratas:"Fe de erratas", respuesta:"Respuesta de la coordinación", material:"Material nuevo", otro:"Otro"};
+var avisos = [], isAdmin = false, tab = "clases", resumen = null, showAllAvisos = false, editId = null, armedDelete = null, adminMsg = null;
 const YT = "https://youtu.be/";
 const AULAS = [
  {n:1, d:"2026-08-05", t:"RCP", v:[["Parte 1","PbIflxm8WCQ"],["Parte 2","jPJEzhNoXJA"]]},
@@ -252,6 +318,7 @@ function card(a){
   }
   if (a.mat){ const m = el("div","material"); m.append(svg(ICON_FILE), el("span",null,a.mat)); b.append(m); }
   if (a.note){ const n = el("div","note"); n.append(el("b",null,a.note.h), document.createTextNode(a.note.txt)); b.append(n); }
+  avisos.filter(v => v.clase === a.n).forEach(v => { const n = el("div","note aviso-card"); n.append(el("b",null,`Aviso · ${TIPOS[v.tipo] || "Aviso"} · ${fmtFecha(v.creado_en)}`), el("strong",null,v.titulo), el("p",null,v.texto)); b.append(n); });
   const seg = el("div","seg"); seg.setAttribute("role","group"); seg.setAttribute("aria-label",`Estado de la clase ${a.n}`);
   ST.forEach((lab,i) => { const bt = el("button",null,lab); bt.type="button"; bt.id=`st-${a.n}-${i}`; bt.dataset.s=i; bt.setAttribute("aria-pressed", String(i===s));
     bt.onclick = () => { if (stOf(a.n)===i) return; if (i===0) delete status[a.n]; else status[a.n]=i; save(); render(); };
@@ -391,8 +458,225 @@ async function loadRemote(){
   const { data, error } = await sb.from("progresso").select("status").eq("user_id", session.user.id).maybeSingle();
   if (error){ console.warn(error.message); return; }
   if (data){ status = clean(data.status); try { localStorage.setItem(LS, JSON.stringify(status)); } catch(e) {} }
+  if (tab === "mio") renderMio();
   else if (Object.keys(status).length){ save(); }
   render();
+}
+
+// ===== Avisos y panel de admin =====
+const SEEN = "aulas-guardia-avisos-vistos";
+let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(SEEN) || "[]")); } catch(e) {}
+function saveSeen(){ try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch(e) {} }
+function fmtFecha(iso){ try { return new Date(iso).toLocaleDateString("es-AR", {day:"numeric", month:"short"}); } catch(e) { return ""; } }
+const titulo = n => { const a = AULAS.find(x => x.n === n); return a ? a.t : `Clase ${n}`; };
+
+async function loadAvisos(){
+  if (!sb) return;
+  const { data, error } = await sb.from("avisos").select("id,tipo,titulo,texto,clase,creado_en,actualizado_en").order("creado_en", {ascending:false}).limit(200);
+  if (error){ console.warn(error.message); return; }
+  avisos = data || [];
+  renderAvisos(); render(); if (tab === "admin") renderAdmin();
+}
+function avisoEl(v){
+  const d = el("article","aviso");
+  const meta = el("div","aviso-meta");
+  if (!seen.has(v.id)) meta.append(el("span","badge-new","Nuevo"));
+  meta.append(el("span","aviso-tipo",TIPOS[v.tipo] || "Aviso"), el("span",null,fmtFecha(v.creado_en)));
+  if (v.clase) meta.append(el("span",null,`· Clase ${String(v.clase).padStart(2,"0")}: ${titulo(v.clase)}`));
+  d.append(meta, el("h3",null,v.titulo), el("p",null,v.texto));
+  return d;
+}
+function renderAvisos(){
+  const box = document.getElementById("avisos"); box.textContent = "";
+  if (!avisos.length){ box.hidden = true; return; }
+  box.hidden = false;
+  const unseen = avisos.filter(v => !seen.has(v.id)).length;
+  const head = el("div","avisos-head");
+  head.append(el("h2",null, unseen ? `Avisos · ${unseen} nuevo${unseen>1?"s":""}` : "Avisos"));
+  if (unseen){ const mk = el("button","linkbtn","Marcar todo como leído"); mk.type = "button"; mk.id = "avisos-leidos";
+    mk.onclick = () => { avisos.forEach(v => seen.add(v.id)); saveSeen(); renderAvisos(); }; head.append(mk); }
+  box.append(head);
+  const list = showAllAvisos ? avisos : avisos.slice(0,3);
+  list.forEach(v => box.append(avisoEl(v)));
+  if (avisos.length > 3){ const t = el("button","linkbtn", showAllAvisos ? "Ver menos" : `Ver todos (${avisos.length})`); t.type = "button"; t.id = "avisos-todos";
+    t.onclick = () => { showAllAvisos = !showAllAvisos; renderAvisos(); }; box.append(t); }
+}
+
+async function checkAdmin(){
+  isAdmin = false;
+  if (sb && session){ try { const { data } = await sb.rpc("es_admin"); isAdmin = data === true; } catch(e) {} }
+  document.getElementById("tab-admin").hidden = !isAdmin;
+  if (!isAdmin && tab === "admin") setTab("clases");
+}
+function setTab(t){
+  tab = t;
+  document.getElementById("tab-clases").setAttribute("aria-pressed", String(t === "clases"));
+  document.getElementById("tab-admin").setAttribute("aria-pressed", String(t === "admin"));
+  document.getElementById("tab-mio").setAttribute("aria-pressed", String(t === "mio"));
+  document.getElementById("mio").hidden = t !== "mio";
+  if (t === "mio") renderMio();
+  document.getElementById("clases-head").hidden = t !== "clases";
+  document.getElementById("count").hidden = t !== "clases";
+  document.getElementById("clases-view").hidden = t !== "clases";
+  document.getElementById("admin").hidden = t !== "admin";
+  if (t === "admin"){ resumen = null; renderAdmin(); loadResumen(); }
+  window.scrollTo(0,0);
+}
+async function loadResumen(){
+  const { data, error } = await sb.rpc("admin_resumen");
+  resumen = error ? { error: error.message } : data;
+  renderAdmin();
+}
+function stats(){
+  const N = resumen.inscriptos || 0, T = AULAS.length;
+  const map = {}; (resumen.por_clase || []).forEach(c => { map[c.clase] = c; });
+  const rows = AULAS.map(a => { const c = map[a.n] || {vista:0, estudiada:0, repasada:0};
+    return { n:a.n, t:a.t, b:a.b, v:c.vista, e:c.estudiada, r:c.repasada, sin: Math.max(0, N - c.vista - c.estudiada - c.repasada) }; });
+  const sum = k => rows.reduce((s,x) => s + x[k], 0);
+  const pct = (num, den) => den ? Math.round(num / den * 100) : 0;
+  const bloques = [1,2,3,4].map(b => { const rs = rows.filter(x => x.b === b);
+    return { b, clases: rs.length, rep: pct(rs.reduce((s,x)=>s+x.r,0), N*rs.length), av: pct(rs.reduce((s,x)=>s+x.v+x.e+x.r,0), N*rs.length) }; }).filter(x => x.clases);
+  return { N, T, rows, bloques, repPct: pct(sum("r"), N*T), avPct: pct(sum("v")+sum("e")+sum("r"), N*T) };
+}
+function renderAdmin(){
+  const sec = document.getElementById("admin"); sec.textContent = "";
+  // --- Números
+  sec.append(el("h2",null,"Progreso del grupo"));
+  if (!resumen){ sec.append(el("p","admin-msg","Cargando números…")); }
+  else if (resumen.error){ sec.append(el("p","admin-msg err","No se pudieron cargar los números: " + resumen.error)); }
+  else {
+    const st = stats();
+    const tiles = el("div","tiles");
+    [[st.N,"Inscriptos"],[resumen.activos_7d,"Activos en 7 días"],[resumen.con_progreso,"Con algún avance"],[st.repPct+"%","Promedio repasado"]].forEach(([v,l]) => { const t = el("div","tile"); t.append(el("b",null,String(v)), el("span",null,l)); tiles.append(t); });
+    sec.append(tiles);
+    const pb = el("div","panel"); pb.append(el("h2",null,"Por bloque de evaluación"));
+    st.bloques.forEach(x => { const r = el("div","brow"); r.append(el("span",null,`Bloque ${x.b}${x.b===1?"":" ≈"}`));
+      const bar = el("div","bar"); const s1 = el("span"); s1.style.width = x.rep + "%"; s1.style.background = "var(--st-3)"; const s2 = el("span"); s2.style.width = Math.max(0, x.av - x.rep) + "%"; s2.style.background = "var(--st-1)"; bar.append(s1, s2);
+      r.append(bar, el("span",null,`${x.rep}%`)); pb.append(r); });
+    pb.append(el("p","admin-msg",`Verde: repasado. Azul: con algún avance sin repasar. Promedio del grupo con algún avance: ${st.avPct}%.`));
+    sec.append(pb);
+    const ranked = st.rows.slice().sort((a,b) => (b.e+b.r) - (a.e+a.r) || a.n - b.n);
+    const rk = el("div","panel rank");
+    const mk = (h, arr) => { const d = el("div"); d.append(el("h2",null,h)); const ol = el("ol"); arr.forEach(x => ol.append(el("li",null,`${x.t} · ${x.e + x.r} de ${st.N}`))); d.append(ol); return d; };
+    const conAvance = ranked.filter(x => x.e + x.r > 0);
+    rk.append(mk("Más estudiadas", conAvance.length ? conAvance.slice(0,3) : []), mk("Menos estudiadas", ranked.slice(-3).reverse()));
+    sec.append(rk);
+    const tp = el("div","panel"); tp.append(el("h2",null,"Por clase"));
+    const wrap = el("div","tbl-wrap"); const tb = el("table","tbl"); const thead = el("thead"); const hr = el("tr");
+    ["#","Clase","Vista","Estudiada","Repasada","Sin marcar"].forEach(h => hr.append(el("th",null,h))); thead.append(hr); tb.append(thead);
+    const tbody = el("tbody"); st.rows.forEach(x => { const tr = el("tr"); [x.n, x.t, x.v, x.e, x.r, x.sin].forEach(v => tr.append(el("td",null,String(v)))); tbody.append(tr); }); tb.append(tbody);
+    wrap.append(tb); tp.append(wrap);
+    const dl = el("button","btn-main","Descargar planilla (.xlsx)"); dl.type = "button"; dl.id = "descargar";
+    dl.onclick = () => descargar(st, dl);
+    const act = el("div","actions"); act.append(dl); tp.append(act);
+    sec.append(tp);
+  }
+  // --- Avisos
+  sec.append(el("h2",null,"Avisos"));
+  const fp = el("div","panel"); const f = el("form","form"); f.id = "aviso-form";
+  const editing = editId ? avisos.find(v => v.id === editId) : null;
+  const tipoSel = el("select"); tipoSel.id = "aviso-tipo"; Object.entries(TIPOS).forEach(([k,l]) => { const o = el("option",null,l); o.value = k; tipoSel.append(o); });
+  const claseSel = el("select"); claseSel.id = "aviso-clase"; const o0 = el("option",null,"Ninguna (aviso general)"); o0.value = ""; claseSel.append(o0);
+  AULAS.forEach(a => { const o = el("option",null,`${String(a.n).padStart(2,"0")} · ${a.t}`); o.value = a.n; claseSel.append(o); });
+  const tit = el("input"); tit.id = "aviso-titulo"; tit.required = true; tit.maxLength = 140; tit.placeholder = "Ej.: Corrección sobre el torniquete";
+  const txt = el("textarea"); txt.id = "aviso-texto"; txt.required = true; txt.maxLength = 4000; txt.placeholder = "Escribí el aviso";
+  if (editing){ tipoSel.value = editing.tipo; claseSel.value = editing.clase || ""; tit.value = editing.titulo; txt.value = editing.texto; }
+  const lab = (t, c) => { const l = el("label"); l.append(document.createTextNode(t), c); return l; };
+  const r2 = el("div","row2"); r2.append(lab("Tipo", tipoSel), lab("Clase relacionada", claseSel));
+  f.append(r2, lab("Título", tit), lab("Texto", txt));
+  const acts = el("div","actions"); const sub = el("button","btn-main", editing ? "Guardar cambios" : "Publicar aviso"); sub.type = "submit"; sub.id = "aviso-publicar"; acts.append(sub);
+  if (editing){ const c = el("button","btn-ghost","Cancelar"); c.type = "button"; c.onclick = () => { editId = null; adminMsg = null; renderAdmin(); }; acts.append(c); }
+  if (adminMsg) acts.append(el("span", "admin-msg" + (adminMsg.err ? " err" : ""), adminMsg.t));
+  f.append(acts);
+  f.onsubmit = async ev => {
+    ev.preventDefault(); sub.disabled = true;
+    const row = { tipo: tipoSel.value, clase: claseSel.value ? +claseSel.value : null, titulo: tit.value.trim(), texto: txt.value.trim() };
+    const q = editing ? sb.from("avisos").update({ ...row, actualizado_en: new Date().toISOString() }).eq("id", editing.id) : sb.from("avisos").insert(row);
+    const { error } = await q;
+    sub.disabled = false;
+    if (error){ adminMsg = { err:true, t:"No se pudo guardar: " + error.message }; renderAdmin(); return; }
+    adminMsg = { t: editing ? "Aviso actualizado." : "Aviso publicado." }; editId = null;
+    await loadAvisos();
+  };
+  fp.append(f); sec.append(fp);
+  const lp = el("div","panel");
+  if (!avisos.length) lp.append(el("p","admin-msg","Todavía no publicaste avisos."));
+  avisos.forEach(v => {
+    const d = avisoEl(v); const a2 = el("div","actions");
+    const e = el("button","btn-ghost","Editar"); e.type = "button"; e.onclick = () => { editId = v.id; adminMsg = null; renderAdmin(); document.getElementById("aviso-form").scrollIntoView({block:"start"}); };
+    const del = el("button","btn-danger" + (armedDelete === v.id ? " armed" : ""), armedDelete === v.id ? "Confirmar borrado" : "Borrar"); del.type = "button";
+    del.onclick = async () => {
+      if (armedDelete !== v.id){ armedDelete = v.id; renderAdmin(); return; }
+      armedDelete = null; const { error } = await sb.from("avisos").delete().eq("id", v.id);
+      adminMsg = error ? { err:true, t:"No se pudo borrar: " + error.message } : { t:"Aviso borrado." };
+      await loadAvisos(); renderAdmin();
+    };
+    a2.append(e, del); d.append(a2); lp.append(d);
+  });
+  sec.append(lp);
+}
+function loadScript(src){ return new Promise((ok, ko) => { if (window.XLSX) return ok(); const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.append(sc); }); }
+async function descargar(st, btn){
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "Preparando…";
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const hoy = new Date().toLocaleDateString("es-AR");
+    const h1 = [["Clase","Tema","Bloque","Vista","Estudiada","Repasada","Sin marcar","% repasada"]].concat(
+      st.rows.map(x => [x.n, x.t, x.b, x.v, x.e, x.r, x.sin, st.N ? Math.round(x.r / st.N * 100) : 0]));
+    const h2 = [["Bloque","Clases","% repasado","% con algún avance"]].concat(st.bloques.map(x => [x.b, x.clases, x.rep, x.av]));
+    const h3 = [["Dato","Valor"],["Fecha", hoy],["Inscriptos", st.N],["Activos en 7 días", resumen.activos_7d],["Con algún avance", resumen.con_progreso],["Promedio repasado (%)", st.repPct],["Promedio con algún avance (%)", st.avPct]];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(h1), "Resumen por clase");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(h2), "Resumen por bloque");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(h3), "General");
+    XLSX.writeFile(wb, `progreso-posgrado-guardia-${new Date().toISOString().slice(0,10)}.xlsx`);
+    btn.textContent = old;
+  } catch(e) { btn.textContent = "No se pudo generar la planilla"; }
+  btn.disabled = false;
+}
+document.getElementById("tab-clases").onclick = () => setTab("clases");
+document.getElementById("tab-admin").onclick = () => setTab("admin");
+document.getElementById("tab-mio").onclick = () => setTab("mio");
+
+// ===== Mi progreso: solo los datos de la persona que mira =====
+function renderMio(){
+  const sec = document.getElementById("mio"); sec.textContent = "";
+  const T = AULAS.length, cnt = [0,0,0,0]; AULAS.forEach(a => cnt[stOf(a.n)]++);
+  const pct = x => Math.round(x / T * 100);
+  sec.append(el("h2",null,"Mi progreso"));
+  const top = el("div","panel mio-top");
+  const ring = el("div","ring"); const p3 = pct(cnt[3]), p2 = pct(cnt[2]), p1 = pct(cnt[1]);
+  ring.style.background = `conic-gradient(var(--st-3) 0 ${p3}%, var(--st-2) ${p3}% ${p3+p2}%, var(--st-1) ${p3+p2}% ${p3+p2+p1}%, var(--line) ${p3+p2+p1}% 100%)`;
+  const hole = el("div","ring-hole"); hole.append(el("b",null,`${p3}%`), el("span",null,"repasado")); ring.append(hole);
+  const leg = el("div","mio-leg");
+  [3,2,1,0].forEach(i => { const r = el("div"); const dot = el("i"); dot.style.background = `var(--st-${i})`; r.append(dot, el("span",null,ST[i]), el("b",null,`${cnt[i]} de ${T}`)); leg.append(r); });
+  top.append(ring, leg); sec.append(top);
+  // próxima evaluación
+  const hoy = new Date().toISOString().slice(0,10);
+  const prox = EVALS.find(e => e.d >= hoy);
+  if (prox){
+    const rs = AULAS.filter(a => a.b === prox.b), listas = rs.filter(a => stOf(a.n) === 3).length;
+    const dias = Math.round((new Date(prox.d + "T12:00:00") - new Date(hoy + "T12:00:00")) / 86400000);
+    const pe = el("div","panel"); pe.append(el("h2",null,"Próxima evaluación"));
+    pe.append(el("p","mio-eval",`${prox.label} · ${fmt(prox.d).short}${prox.exact?"":" (≈)"} · ${dias === 0 ? "hoy" : `en ${dias} día${dias>1?"s":""}`}`));
+    pe.append(el("p","admin-msg",`Del bloque ${prox.b} tenés ${listas} de ${rs.length} clases repasadas.`));
+    const falta = rs.filter(a => stOf(a.n) !== 3);
+    if (falta.length){ const ol = el("ul","mio-falta"); falta.forEach(a => ol.append(el("li",null,`${a.t} · ${ST[stOf(a.n)]}`))); pe.append(ol); }
+    sec.append(pe);
+  }
+  const mkBars = (titulo, grupos) => {
+    const pb = el("div","panel"); pb.append(el("h2",null,titulo));
+    grupos.forEach(g => { const r = el("div","brow"); r.append(el("span",null,g.lab));
+      const bar = el("div","bar"); [3,2,1].forEach(i => { const sp = el("span"); sp.style.width = (g.c[i] / g.n * 100) + "%"; sp.style.background = `var(--st-${i})`; bar.append(sp); });
+      r.append(bar, el("span",null,`${g.c[3]}/${g.n}`)); pb.append(r); });
+    pb.append(el("p","admin-msg","Verde: repasada. Amarillo: estudiada. Azul: vista. El número es cuántas repasaste."));
+    return pb;
+  };
+  const grupo = (lab, rs) => { const c = [0,0,0,0]; rs.forEach(a => c[stOf(a.n)]++); return { lab, c, n: rs.length }; };
+  sec.append(mkBars("Por bloque de evaluación", [1,2,3,4].map(b => grupo(`Bloque ${b}${b===1?"":" ≈"}`, AULAS.filter(a => a.b === b))).filter(g => g.n)));
+  const meses = [...new Set(AULAS.map(a => a.d.slice(5,7)))];
+  sec.append(mkBars("Por mes", meses.map(m => grupo(MESES_LONG[m], AULAS.filter(a => a.d.slice(5,7) === m)))));
+  sec.append(el("p","admin-msg", session ? "Solo vos ves este progreso." : "Sin sesión, este progreso está guardado solo en este navegador."));
 }
 if (window.supabase && !SUPABASE_URL.startsWith("COLE_")){
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -404,7 +688,9 @@ if (window.supabase && !SUPABASE_URL.startsWith("COLE_")){
     renderAcct(); render();
     showGate((!session && !guest) || mode === "newpass");
     if (s && s.user.id !== before) setTimeout(loadRemote, 0);
+    if ((s?.user?.id) !== before || event === "INITIAL_SESSION") setTimeout(checkAdmin, 0);
   });
+  loadAvisos();
   // First paint: show the login screen unless a saved session or the guest choice exists.
   let hasToken = false; try { hasToken = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch(e) {}
   if (!hasToken && !guest){ renderAcct(); showGate(true); }

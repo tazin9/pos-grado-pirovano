@@ -1,0 +1,5 @@
+-- Aplicado en Supabase el 29/11/2026: admin, avisos y estadísticas globales.
+-- es_admin(): verdadero solo si la sesión es la cuenta confirmada taziin9@gmail.com.
+-- avisos: todos leen; solo es_admin() crea, edita o borra (RLS).
+-- admin_resumen(): números agregados por clase; falla para cualquier otra cuenta. Nunca devuelve mails ni filas por persona.
+-- (El SQL completo está en la migración "admin_avisos_estadisticas" del proyecto.)
