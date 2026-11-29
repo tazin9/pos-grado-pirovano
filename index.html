@@ -98,6 +98,9 @@ a.btn svg{width:13px;height:13px;fill:currentColor}
 .acct button{font:600 .8rem var(--f-body);border:0;border-radius:6px;padding:6px 12px;background:var(--ink);color:var(--surface);cursor:pointer}
 .acct button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .acct > span:last-child:not(.who){flex-basis:100%}
+.acct .msg{flex-basis:100%;border-radius:6px;padding:8px 10px;font-size:.85rem;font-weight:500}
+.acct .msg.err{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.acct .msg.ok{background:var(--st-3-soft);color:var(--st-3);border:1px solid var(--st-3)}
 .acct .priv{flex-basis:100%;font-size:.75rem}
 .acct .who{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
 .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -311,6 +314,7 @@ render();
 
 const clean = r => { const c = {}; Object.entries(r || {}).forEach(([k,v]) => { const n = +v; if (n>=1 && n<=3) c[k]=n; }); return c; };
 let mode = "login"; // login | signup | forgot | newpass
+let lastEmail = "";
 const GUEST = "aulas-guardia-invitado";
 let guest = false; try { guest = localStorage.getItem(GUEST) === "1"; } catch(e) {}
 function setGuest(v){ guest = v; try { v ? localStorage.setItem(GUEST,"1") : localStorage.removeItem(GUEST); } catch(e) {} }
@@ -336,7 +340,7 @@ function renderAcct(msg){
   if (!sb){ return; }
   if (session && mode !== "newpass") return;
   const f = el("form"); f.id = "auth-form";
-  const em = el("input"); em.type = "email"; em.id = "email"; em.required = true; em.placeholder = "Mail"; em.autocomplete = "email";
+  const em = el("input"); em.type = "email"; em.id = "email"; em.required = true; em.placeholder = "Mail"; em.autocomplete = "email"; em.value = lastEmail;
   const pw = el("input"); pw.type = "password"; pw.id = "password"; pw.required = true; pw.minLength = 6;
   pw.placeholder = mode === "login" ? "Contraseña" : "Contraseña nueva (mín. 6)";
   pw.autocomplete = mode === "login" ? "current-password" : "new-password";
@@ -344,16 +348,21 @@ function renderAcct(msg){
   if (mode !== "newpass") f.append(em);
   if (mode !== "forgot") f.append(pw);
   f.append(go); box.append(f);
+  if (msg){
+    const isErr = msg.startsWith("Error: ");
+    const m = el("div", "msg " + (isErr ? "err" : "ok"), isErr ? msg.slice(7) : msg);
+    m.setAttribute("role", isErr ? "alert" : "status"); m.id = "auth-msg";
+    box.append(m);
+  }
   const links = el("span");
   const sw = (lab, m) => { const x = el("button","ghost",lab); x.type = "button"; x.onclick = () => { mode = m; renderAcct(); }; links.append(x, document.createTextNode(" ")); };
   if (mode === "login"){ sw("Crear cuenta","signup"); sw("Olvidé mi contraseña","forgot"); }
   else if (mode !== "newpass"){ sw("Ya tengo cuenta","login"); }
   box.append(links);
   box.append(el("span","priv","Tu mail se usa solo para entrar. El administrador ve la lista de mails registrados, pero nadie ve el progreso de otra persona."));
-  if (msg) box.append(el("span",null,msg));
   const back = location.origin + location.pathname;
   f.onsubmit = async ev => {
-    ev.preventDefault(); go.disabled = true;
+    ev.preventDefault(); go.disabled = true; lastEmail = em.value.trim();
     let r, ok;
     if (mode === "login"){
       r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
