@@ -190,6 +190,15 @@ table.tbl{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-nume
 .mio-eval{margin:0;font-family:var(--f-display);font-size:1.15rem;font-weight:600}
 .mio-falta{margin:0;padding-left:18px;font-size:.85rem;display:grid;gap:2px}
 .admin-msg{font-size:.85rem;color:var(--muted)}
+.bib-list{display:grid;gap:0}
+.bib-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.bib-item:first-child{border-top:0;padding-top:0}
+.bib-item svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:2}
+.bib-name{flex:1;min-width:0;display:grid;gap:1px}
+.bib-name b{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
+.bib-name span{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bib-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:520px){.bib-item{flex-wrap:wrap}.bib-actions{flex-basis:100%;justify-content:flex-start;padding-left:28px}}
 .admin-msg.err{color:var(--accent)}
 @media (max-width:520px){
   header.top .wrap{padding-block:6px 8px;gap:8px}
@@ -234,6 +243,7 @@ table.tbl{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-nume
     <nav class="tabs" id="tabs" aria-label="Secciones">
       <button type="button" class="tab" id="tab-clases" aria-pressed="true">Clases</button>
       <button type="button" class="tab" id="tab-mio" aria-pressed="false">Mi progreso</button>
+      <button type="button" class="tab" id="tab-bib" aria-pressed="false">Bibliografía</button>
       <button type="button" class="tab" id="tab-admin" aria-pressed="false" hidden>Admin</button>
     </nav>
     <div class="title-row">
@@ -259,7 +269,7 @@ table.tbl{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-nume
   </div>
 </header>
 
-<main><div class="wrap"><div class="acct" id="acct"></div><div id="clases-view"><section class="avisos" id="avisos" hidden></section><div id="root"></div></div><section class="admin" id="mio" hidden></section><section class="admin" id="admin" hidden></section></div></main>
+<main><div class="wrap"><div class="acct" id="acct"></div><div id="clases-view"><section class="avisos" id="avisos" hidden></section><div id="root"></div></div><section class="admin" id="mio" hidden></section><section class="admin" id="bib" hidden></section><section class="admin" id="admin" hidden></section></div></main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -562,7 +572,7 @@ let txDlg = null;
 async function openTransc(t, ytId){
   if (!txDlg){
     txDlg = el("dialog","tx"); txDlg.id = "tx-dialog";
-    txDlg.innerHTML = `<div class="tx-wrap"><div class="tx-head"><div class="tx-row"><h2 id="tx-title" style="flex:1"></h2><button type="button" class="linkbtn" id="tx-close">Cerrar</button></div>
+    txDlg.innerHTML = `<div class="tx-wrap"><div class="tx-head"><div class="tx-row"><h2 id="tx-title" style="flex:1"></h2><button type="button" class="btn" id="tx-copy" disabled>Copiar transcripción</button><button type="button" class="linkbtn" id="tx-close">Cerrar</button></div>
       <div class="tx-row"><input id="tx-q" type="search" placeholder="Buscar en la transcripción…" aria-label="Buscar en la transcripción"></div>
       <div class="tx-info" id="tx-info"></div></div><div class="tx-body" id="tx-body"></div></div>`;
     document.body.append(txDlg);
@@ -572,9 +582,20 @@ async function openTransc(t, ytId){
   const body = txDlg.querySelector("#tx-body"), info = txDlg.querySelector("#tx-info"), q = txDlg.querySelector("#tx-q");
   txDlg.querySelector("#tx-title").textContent = t.titulo;
   body.textContent = "Cargando…"; info.textContent = ""; q.value = "";
+  const cp = txDlg.querySelector("#tx-copy"); cp.disabled = true; cp.textContent = "Copiar transcripción"; cp.onclick = null;
   if (!txDlg.open) txDlg.showModal();
   const { data, error } = await sb.from("transcripciones").select("texto").eq("clase", t.clase).eq("parte", t.parte).maybeSingle();
   if (error || !data){ body.textContent = "No se pudo cargar la transcripción. Probá de nuevo."; return; }
+  cp.disabled = false;
+  cp.onclick = async () => {
+    const full = `${t.titulo}\n${t.fuente}\n\n${data.texto}`;
+    let ok = false;
+    try { await navigator.clipboard.writeText(full); ok = true; } catch(e) {
+      try { const ta = el("textarea"); ta.value = full; ta.style.position = "fixed"; ta.style.opacity = "0"; txDlg.append(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch(e2) {}
+    }
+    cp.textContent = ok ? "¡Copiada!" : "No se pudo copiar";
+    setTimeout(() => { cp.textContent = "Copiar transcripción"; }, 2000);
+  };
   const lines = data.texto.split("\n").map(raw => {
     const m = raw.match(/^\[(?:(\d+):)?(\d+):(\d{2})\]\s?(.*)$/);
     if (!m) return { ts: "", sec: null, txt: raw };
@@ -603,18 +624,126 @@ async function openTransc(t, ytId){
   q.oninput = draw; draw(); body.scrollTop = 0;
 }
 
+// ===== Bibliografía: PDFs en el bucket privado "material/bibliografia/<sección>/" (solo con sesión iniciada) =====
+const BIB = "bibliografia";
+const BIB_SECC = {"rcp-aha-2025":"RCP · AHA 2025", "rcp-ilcor-2025":"RCP · ILCOR 2025 (CoSTR)", "rcp-erc-2025-es":"RCP · ERC 2025 (en español)"};
+const bibLabel = f => BIB_SECC[f] || f.replace(/-/g," ");
+const bibNombre = n => n.replace(/\.pdf$/i,"").replace(/[-_]+/g," ");
+const fmtMB = b => b >= 1048576 ? `${(b/1048576).toFixed(1).replace(".",",")} MB` : `${Math.max(1,Math.round(b/1024))} KB`;
+const slugArch = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");
+let bib = null, bibMsg = null, bibBusy = false;
+async function loadBib(){
+  if (!sb || !session){ bib = null; renderBib(); return; }
+  bib = { loading: true }; renderBib();
+  const st = sb.storage.from("material");
+  const { data: top, error } = await st.list(BIB, { limit: 100, sortBy: { column: "name", order: "asc" } });
+  if (error){ bib = { error: error.message }; renderBib(); return; }
+  const carpetas = (top || []).filter(x => x.id === null).map(x => x.name);
+  const secs = [];
+  for (const c of carpetas){
+    const { data: fs } = await st.list(`${BIB}/${c}`, { limit: 200, sortBy: { column: "name", order: "asc" } });
+    const files = (fs || []).filter(x => x.id && !x.name.startsWith("."));
+    secs.push({ carpeta: c, files });
+  }
+  const ord = Object.keys(BIB_SECC);
+  secs.sort((a,b) => { const ia = ord.indexOf(a.carpeta), ib = ord.indexOf(b.carpeta);
+    return (ia<0?99:ia) - (ib<0?99:ib) || a.carpeta.localeCompare(b.carpeta); });
+  bib = { secs };
+  renderBib();
+}
+async function abrirBib(path, descargar){
+  const w = window.open("", "_blank");
+  const { data, error } = await sb.storage.from("material").createSignedUrl(path, 3600, descargar ? { download: true } : undefined);
+  if (error || !data){ if (w) w.close(); bibMsg = { err: true, txt: "No se pudo abrir el archivo. Probá de nuevo." }; renderBib(); return; }
+  if (w) w.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+}
+let bibArmed = null;
+function renderBib(){
+  const sec = document.getElementById("bib"); if (!sec) return; sec.textContent = "";
+  sec.append(el("h2",null,"Bibliografía"));
+  if (!session){
+    const p = el("div","panel"); p.append(el("p","admin-msg","Iniciá sesión para ver y descargar las guías y protocolos."));
+    sec.append(p); return;
+  }
+  if (bibMsg) sec.append(el("p", "admin-msg" + (bibMsg.err ? " err" : ""), bibMsg.txt));
+  if (!bib || bib.loading){ sec.append(el("p","admin-msg","Cargando…")); return; }
+  if (bib.error){ sec.append(el("p","admin-msg err","No se pudo cargar la bibliografía. Probá de nuevo.")); return; }
+  const conArch = bib.secs.filter(s => s.files.length);
+  if (!conArch.length) sec.append(el("p","admin-msg","Todavía no hay archivos."));
+  conArch.forEach(s => {
+    const p = el("div","panel"); p.append(el("h2",null,bibLabel(s.carpeta)));
+    const list = el("div","bib-list");
+    s.files.forEach(f => {
+      const path = `${BIB}/${s.carpeta}/${f.name}`;
+      const it = el("div","bib-item"); it.append(svg(ICON_FILE));
+      const nm = el("div","bib-name"); nm.append(el("b",null,bibNombre(f.name)), el("span",null, f.metadata?.size ? fmtMB(f.metadata.size) : "PDF"));
+      const ac = el("div","bib-actions");
+      const ver = el("button","btn","Ver"); ver.type = "button"; ver.onclick = () => abrirBib(path, false);
+      const dl = el("button","btn","Descargar"); dl.type = "button"; dl.onclick = () => abrirBib(path, true);
+      ac.append(ver, dl);
+      if (isAdmin){
+        const del = el("button","btn-danger" + (bibArmed === path ? " armed" : ""), bibArmed === path ? "¿Borrar? Tocá de nuevo" : "Borrar"); del.type = "button";
+        del.onclick = async () => {
+          if (bibArmed !== path){ bibArmed = path; renderBib(); return; }
+          bibArmed = null; const { error } = await sb.storage.from("material").remove([path]);
+          bibMsg = error ? { err: true, txt: "No se pudo borrar: " + error.message } : { txt: `Borrado: ${f.name}` };
+          loadBib();
+        };
+        ac.append(del);
+      }
+      it.append(nm, ac); list.append(it);
+    });
+    p.append(list); sec.append(p);
+  });
+  if (isAdmin) sec.append(bibUploadPanel());
+  sec.append(el("p","admin-msg","Solo las cuentas con sesión iniciada ven estos archivos. Son documentos de acceso libre de cada organización; los links de descarga vencen en 1 hora."));
+}
+function bibUploadPanel(){
+  const p = el("div","panel"); p.append(el("h2",null,"Subir archivos (admin)"));
+  const f = el("form","form");
+  const carpetas = [...new Set([...Object.keys(BIB_SECC), ...(bib?.secs || []).map(s => s.carpeta)])];
+  const lbS = el("label",null,"Sección"); const sel = el("select"); sel.id = "bib-secc";
+  carpetas.forEach(c => { const o = el("option",null,bibLabel(c)); o.value = c; sel.append(o); });
+  const on = el("option",null,"Nueva sección…"); on.value = "__nueva"; sel.append(on); lbS.append(sel);
+  const lbN = el("label",null,"Nombre de la nueva sección (ej.: shock-guias)"); const nueva = el("input"); nueva.id = "bib-nueva"; lbN.append(nueva); lbN.hidden = true;
+  sel.onchange = () => { lbN.hidden = sel.value !== "__nueva"; };
+  const lbF = el("label",null,"Archivos (PDF)"); const inp = el("input"); inp.type = "file"; inp.id = "bib-files"; inp.multiple = true; inp.accept = "application/pdf,.pdf"; lbF.append(inp);
+  const act = el("div","actions"); const go = el("button","btn-main", bibBusy ? "Subiendo…" : "Subir"); go.type = "submit"; go.disabled = bibBusy; act.append(go);
+  f.append(lbS, lbN, lbF, act);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const carpeta = sel.value === "__nueva" ? slugArch(nueva.value.trim().toLowerCase()) : sel.value;
+    if (!carpeta){ bibMsg = { err: true, txt: "Poné un nombre para la sección." }; renderBib(); return; }
+    const files = [...inp.files]; if (!files.length){ bibMsg = { err: true, txt: "Elegí al menos un archivo." }; renderBib(); return; }
+    bibBusy = true; bibMsg = { txt: `Subiendo ${files.length} archivo${files.length>1?"s":""}…` }; renderBib();
+    const errs = [];
+    for (const file of files){
+      const { error } = await sb.storage.from("material").upload(`${BIB}/${carpeta}/${slugArch(file.name)}`, file, { contentType: file.type || "application/pdf", upsert: true });
+      if (error) errs.push(`${file.name}: ${error.message}`);
+    }
+    bibBusy = false;
+    bibMsg = errs.length ? { err: true, txt: "Fallaron: " + errs.join(" · ") } : { txt: `Listo: ${files.length} archivo${files.length>1?"s":""} subido${files.length>1?"s":""}.` };
+    loadBib();
+  };
+  p.append(f); return p;
+}
+
 async function checkAdmin(){
   isAdmin = false;
   if (sb && session){ try { const { data } = await sb.rpc("es_admin"); isAdmin = data === true; } catch(e) {} }
   document.getElementById("tab-admin").hidden = !isAdmin;
   if (!isAdmin && tab === "admin") setTab("clases");
+  if (tab === "bib") loadBib();
 }
 function setTab(t){
   tab = t;
   document.getElementById("tab-clases").setAttribute("aria-pressed", String(t === "clases"));
   document.getElementById("tab-admin").setAttribute("aria-pressed", String(t === "admin"));
   document.getElementById("tab-mio").setAttribute("aria-pressed", String(t === "mio"));
+  document.getElementById("tab-bib").setAttribute("aria-pressed", String(t === "bib"));
   document.getElementById("mio").hidden = t !== "mio";
+  document.getElementById("bib").hidden = t !== "bib";
+  if (t === "bib") loadBib();
   if (t === "mio") renderMio();
   document.getElementById("clases-head").hidden = t !== "clases";
   document.getElementById("count").hidden = t !== "clases";
@@ -738,6 +867,7 @@ async function descargar(st, btn){
 document.getElementById("tab-clases").onclick = () => setTab("clases");
 document.getElementById("tab-admin").onclick = () => setTab("admin");
 document.getElementById("tab-mio").onclick = () => setTab("mio");
+document.getElementById("tab-bib").onclick = () => setTab("bib");
 
 // ===== Mi progreso: solo los datos de la persona que mira =====
 function renderMio(){
