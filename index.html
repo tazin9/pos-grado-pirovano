@@ -79,24 +79,18 @@ button.btn:focus-visible{outline:2px solid var(--st-1);outline-offset:2px}
 dialog.tx{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(760px,calc(100vw - 32px));max-height:min(86vh,900px)}
 dialog.tx::backdrop{background:rgba(0,0,0,.55)}
 .tx-wrap{display:flex;flex-direction:column;max-height:min(86vh,900px)}
-.tx-head{padding:14px 16px 10px;display:grid;gap:8px}
+.tx-head{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .tx-head h2{margin:0;font-family:var(--f-display);font-size:1.1rem}
 .tx-row{display:flex;gap:8px;align-items:center}
 .tx-row input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
 .tx-info{font-size:.75rem;color:var(--muted)}
-.tx-body{overflow:auto;padding:8px 16px 16px;font-size:.92rem;line-height:1.55;flex:1;min-height:120px}
-.tx-player{background:#000;aspect-ratio:16/9;width:100%;max-height:42vh;flex:none}
-.tx-player[hidden]{display:none}
-.tx-player iframe,.tx-player #tx-yt{width:100%;height:100%;display:block;border:0}
-.tx-search{border-bottom:1px solid var(--line);padding-top:10px}
-.tl.seek{cursor:pointer;border-radius:4px}
-.tl.seek:hover{background:var(--bg)}
-.tl.now{background:var(--accent-soft)}
-.tl.now a{color:var(--accent)}
-@media (max-height:700px){.tx-player{aspect-ratio:auto;height:34vh}}
+.tx-body{overflow:auto;padding:8px 16px 16px;font-size:.92rem;line-height:1.55}
 .tl{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:2px 0}
 .tl a{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);text-decoration:none;padding-top:3px}
 .tl a:hover{color:var(--accent)}
+.tl.seek{cursor:pointer;border-radius:4px}
+.tl.seek:hover{background:var(--bg)}
+.tl.seek:hover a{color:var(--accent)}
 .tl mark{background:var(--accent-soft);color:var(--ink);border-radius:2px}
 .material{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
 .material svg{flex:none;width:14px;height:14px;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2}
@@ -564,72 +558,21 @@ async function loadTransc(){
   render();
 }
 const norm = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-let txDlg = null, ytPlayer = null, ytVideo = null, ytApi = null, txTimer = null, txUserScroll = 0, txRows = [], txNow = -1;
-// Player oficial de YouTube (IFrame API) dentro de la ventana de la transcripción.
-function loadYT(){
-  if (ytApi) return ytApi;
-  ytApi = new Promise((res, rej) => {
-    if (window.YT && window.YT.Player) return res(window.YT);
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(window.YT); };
-    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.async = true;
-    sc.onerror = () => { ytApi = null; rej(new Error("yt")); };
-    document.head.append(sc);
-  });
-  return ytApi;
-}
-async function preparePlayer(ytId){
-  const box = txDlg.querySelector("#tx-player");
-  try {
-    const YT = await loadYT();
-    if (ytPlayer && ytVideo === ytId) return;
-    if (ytPlayer){ ytPlayer.cueVideoById(ytId); ytVideo = ytId; return; }
-    box.hidden = false;
-    await new Promise(res => {
-      ytPlayer = new YT.Player("tx-yt", { videoId: ytId, playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
-        events: { onReady: res, onError: () => { box.hidden = true; ytPlayer = null; ytVideo = null; res(); } } });
-      ytVideo = ytId;
-    });
-  } catch(e) { box.hidden = true; ytPlayer = null; }
-}
-function seekTo(sec){
-  if (!ytPlayer || typeof ytPlayer.seekTo !== "function") return false;
-  ytPlayer.seekTo(sec, true); ytPlayer.playVideo(); txUserScroll = 0; return true;
-}
-function followPlayer(){
-  if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function" || !txRows.length) return;
-  const st = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
-  if (st !== 1 && st !== 2) return; // reproduciendo o en pausa
-  const t = ytPlayer.getCurrentTime(); let idx = -1;
-  for (let i = 0; i < txRows.length; i++){ if (txRows[i].sec != null && txRows[i].sec <= t + 0.3) idx = i; else if (txRows[i].sec != null && txRows[i].sec > t + 0.3) break; }
-  if (idx === txNow) return;
-  if (txNow >= 0 && txRows[txNow]) txRows[txNow].row.classList.remove("now");
-  txNow = idx; if (idx < 0) return;
-  const r = txRows[idx].row; r.classList.add("now");
-  if (st === 1 && Date.now() - txUserScroll > 5000){
-    const body = txDlg.querySelector("#tx-body");
-    body.scrollTo({ top: r.offsetTop - body.offsetTop - body.clientHeight/3, behavior: "smooth" });
-  }
-}
+let txDlg = null;
 async function openTransc(t, ytId){
   if (!txDlg){
     txDlg = el("dialog","tx"); txDlg.id = "tx-dialog";
-    txDlg.innerHTML = `<div class="tx-wrap"><div class="tx-head"><div class="tx-row"><h2 id="tx-title" style="flex:1"></h2><button type="button" class="linkbtn" id="tx-close">Cerrar</button></div></div>
-      <div class="tx-player" id="tx-player"><div id="tx-yt"></div></div>
-      <div class="tx-head tx-search"><div class="tx-row"><input id="tx-q" type="search" placeholder="Buscar en la transcripción…" aria-label="Buscar en la transcripción"></div>
+    txDlg.innerHTML = `<div class="tx-wrap"><div class="tx-head"><div class="tx-row"><h2 id="tx-title" style="flex:1"></h2><button type="button" class="linkbtn" id="tx-close">Cerrar</button></div>
+      <div class="tx-row"><input id="tx-q" type="search" placeholder="Buscar en la transcripción…" aria-label="Buscar en la transcripción"></div>
       <div class="tx-info" id="tx-info"></div></div><div class="tx-body" id="tx-body"></div></div>`;
     document.body.append(txDlg);
     txDlg.querySelector("#tx-close").onclick = () => txDlg.close();
     txDlg.addEventListener("click", e => { if (e.target === txDlg) txDlg.close(); });
-    txDlg.addEventListener("close", () => { clearInterval(txTimer); txTimer = null; try { ytPlayer && ytPlayer.pauseVideo(); } catch(e) {} });
-    const bd = txDlg.querySelector("#tx-body");
-    ["wheel","touchmove","keydown"].forEach(ev => bd.addEventListener(ev, () => { txUserScroll = Date.now(); }, { passive: true }));
   }
   const body = txDlg.querySelector("#tx-body"), info = txDlg.querySelector("#tx-info"), q = txDlg.querySelector("#tx-q");
   txDlg.querySelector("#tx-title").textContent = t.titulo;
-  body.textContent = "Cargando…"; info.textContent = ""; q.value = ""; txRows = []; txNow = -1;
+  body.textContent = "Cargando…"; info.textContent = ""; q.value = "";
   if (!txDlg.open) txDlg.showModal();
-  if (ytId) preparePlayer(ytId); else txDlg.querySelector("#tx-player").hidden = true;
   const { data, error } = await sb.from("transcripciones").select("texto").eq("clase", t.clase).eq("parte", t.parte).maybeSingle();
   if (error || !data){ body.textContent = "No se pudo cargar la transcripción. Probá de nuevo."; return; }
   const lines = data.texto.split("\n").map(raw => {
@@ -638,29 +581,26 @@ async function openTransc(t, ytId){
     const sec = (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]);
     return { ts: (m[1] ? m[1]+":" : "") + m[2] + ":" + m[3], sec, txt: m[4] };
   });
-  const base = `${t.fuente}. Tocá una línea para ir a ese momento del video.`;
+  const base = `${t.fuente}. Tocá una línea para abrir el video en YouTube en ese minuto.`;
   const draw = () => {
-    const term = norm(q.value.trim()); body.textContent = ""; let n = 0; txRows = []; txNow = -1;
+    const term = norm(q.value.trim()); body.textContent = ""; let n = 0;
     lines.forEach(L => {
       if (term && !norm(L.txt).includes(term)) return; n++;
       const row = el("div","tl"); const a = el("a",null,L.ts);
-      if (L.sec != null){
-        a.href = `${YT}${ytId}?t=${L.sec}`; a.target = "_blank"; a.rel = "noopener";
-        row.classList.add("seek");
-        row.onclick = e => { if (seekTo(L.sec)) e.preventDefault(); else if (e.target !== a) window.open(a.href, "_blank", "noopener"); };
-      }
+      if (L.sec != null){ a.href = `${YT}${ytId}?t=${L.sec}`; a.target = "_blank"; a.rel = "noopener";
+        row.classList.add("seek"); row.title = "Abrir el video en YouTube en este minuto";
+        row.onclick = e => { if (e.target !== a) window.open(a.href, "_blank", "noopener"); }; }
       const sp = el("span");
       if (term){ const nt = norm(L.txt); let i = 0, k;
         while ((k = nt.indexOf(term, i)) !== -1){ sp.append(document.createTextNode(L.txt.slice(i,k)), el("mark",null,L.txt.slice(k,k+term.length))); i = k + term.length; }
         sp.append(document.createTextNode(L.txt.slice(i)));
       } else sp.textContent = L.txt;
-      row.append(a, sp); body.append(row); txRows.push({ sec: L.sec, row });
+      row.append(a, sp); body.append(row);
     });
-    info.textContent = term ? `${n} línea${n===1?"":"s"} con “${q.value.trim()}”. Tocá una para ir a ese momento.` : base;
+    info.textContent = term ? `${n} línea${n===1?"":"s"} con “${q.value.trim()}”` : base;
     if (term && !n) body.append(el("p","tx-info","Sin resultados."));
   };
   q.oninput = draw; draw(); body.scrollTop = 0;
-  clearInterval(txTimer); txTimer = setInterval(followPlayer, 500);
 }
 
 async function checkAdmin(){
