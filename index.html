@@ -71,8 +71,24 @@ main .wrap{padding-block:8px 48px}
 .tag{border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.72rem;white-space:nowrap}
 h3{font-family:var(--f-display);font-weight:600;font-size:1.25rem;line-height:1.15;margin:0;text-wrap:balance}
 .links{display:flex;gap:6px;flex-wrap:wrap}
-a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 .82rem var(--f-body);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:6px 10px}
+a.btn,button.btn{border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 .82rem var(--f-body);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:6px 10px}
 a.btn svg{width:13px;height:13px;fill:currentColor}
+button.btn{background:transparent;box-shadow:inset 0 0 0 1px var(--accent-soft)}
+button.btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+button.btn:focus-visible{outline:2px solid var(--st-1);outline-offset:2px}
+dialog.tx{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(760px,calc(100vw - 32px));max-height:min(86vh,900px)}
+dialog.tx::backdrop{background:rgba(0,0,0,.55)}
+.tx-wrap{display:flex;flex-direction:column;max-height:min(86vh,900px)}
+.tx-head{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.tx-head h2{margin:0;font-family:var(--f-display);font-size:1.1rem}
+.tx-row{display:flex;gap:8px;align-items:center}
+.tx-row input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+.tx-info{font-size:.75rem;color:var(--muted)}
+.tx-body{overflow:auto;padding:8px 16px 16px;font-size:.92rem;line-height:1.55}
+.tl{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:2px 0}
+.tl a{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);text-decoration:none;padding-top:3px}
+.tl a:hover{color:var(--accent)}
+.tl mark{background:var(--accent-soft);color:var(--ink);border-radius:2px}
 .material{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
 .material svg{flex:none;width:14px;height:14px;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2}
 .note{background:var(--note);border-left:3px solid var(--note-line);border-radius:4px;padding:8px 10px;font-size:.85rem}
@@ -250,7 +266,7 @@ const SUPABASE_URL = "https://ubyayqdnfoqfqdbrjycq.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVieWF5cWRuZm9xZnFkYnJqeWNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MjA1NzksImV4cCI6MjExMTQ5NjU3OX0.srEs8LTFmqxrvfk4WEngTrgL_i0Tm226pNDKQE9nkkI";
 // ================================================================================
 var TIPOS = {fe_de_erratas:"Fe de erratas", respuesta:"Respuesta de la coordinación", material:"Material nuevo", otro:"Otro"};
-var avisos = [], isAdmin = false, tab = "clases", resumen = null, showAllAvisos = false, editId = null, armedDelete = null, adminMsg = null;
+var transc = [], avisos = [], isAdmin = false, tab = "clases", resumen = null, showAllAvisos = false, editId = null, armedDelete = null, adminMsg = null;
 const YT = "https://youtu.be/";
 const AULAS = [
  {n:1, d:"2026-08-05", t:"RCP", v:[["Parte 1","PbIflxm8WCQ"],["Parte 2","jPJEzhNoXJA"]]},
@@ -338,6 +354,9 @@ function card(a){
   if (a.v.length){
     const l = el("div","links");
     a.v.forEach(([lab,id]) => { const x = el("a","btn"); x.href = YT+id; x.target = "_blank"; x.rel = "noopener"; x.append(svg(ICON_PLAY), document.createTextNode(lab)); l.append(x); });
+    a.v.forEach(([lab,id], i) => { const t = transc.find(x => x.clase === a.n && x.parte === i+1); if (!t) return;
+      const x = el("button","btn"); x.type = "button"; x.id = `tx-${a.n}-${i+1}`; x.append(svg(ICON_FILE), document.createTextNode(a.v.length > 1 ? `Transcripción ${lab.toLowerCase()}` : "Transcripción"));
+      x.onclick = () => openTransc(t, id); l.append(x); });
     b.append(l);
   }
   if (a.mat){ const m = el("div","material"); m.append(svg(ICON_FILE), el("span",null,a.mat)); b.append(m); }
@@ -526,6 +545,59 @@ function renderAvisos(){
     t.onclick = () => { showAllAvisos = !showAllAvisos; renderAvisos(); }; box.append(t); }
 }
 
+// ===== Transcripciones (solo con sesión iniciada; el texto vive en Supabase, no en este repo) =====
+async function loadTransc(){
+  transc = [];
+  if (sb && session){
+    const { data, error } = await sb.from("transcripciones").select("clase,parte,titulo,fuente");
+    if (error) console.warn(error.message); else transc = data || [];
+  }
+  render();
+}
+const norm = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let txDlg = null;
+async function openTransc(t, ytId){
+  if (!txDlg){
+    txDlg = el("dialog","tx"); txDlg.id = "tx-dialog";
+    txDlg.innerHTML = `<div class="tx-wrap"><div class="tx-head"><div class="tx-row"><h2 id="tx-title" style="flex:1"></h2><button type="button" class="linkbtn" id="tx-close">Cerrar</button></div>
+      <div class="tx-row"><input id="tx-q" type="search" placeholder="Buscar en la transcripción…" aria-label="Buscar en la transcripción"></div>
+      <div class="tx-info" id="tx-info"></div></div><div class="tx-body" id="tx-body"></div></div>`;
+    document.body.append(txDlg);
+    txDlg.querySelector("#tx-close").onclick = () => txDlg.close();
+    txDlg.addEventListener("click", e => { if (e.target === txDlg) txDlg.close(); });
+  }
+  const body = txDlg.querySelector("#tx-body"), info = txDlg.querySelector("#tx-info"), q = txDlg.querySelector("#tx-q");
+  txDlg.querySelector("#tx-title").textContent = t.titulo;
+  body.textContent = "Cargando…"; info.textContent = ""; q.value = "";
+  if (!txDlg.open) txDlg.showModal();
+  const { data, error } = await sb.from("transcripciones").select("texto").eq("clase", t.clase).eq("parte", t.parte).maybeSingle();
+  if (error || !data){ body.textContent = "No se pudo cargar la transcripción. Probá de nuevo."; return; }
+  const lines = data.texto.split("\n").map(raw => {
+    const m = raw.match(/^\[(?:(\d+):)?(\d+):(\d{2})\]\s?(.*)$/);
+    if (!m) return { ts: "", sec: null, txt: raw };
+    const sec = (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]);
+    return { ts: (m[1] ? m[1]+":" : "") + m[2] + ":" + m[3], sec, txt: m[4] };
+  });
+  const base = `${t.fuente}. Tocá el minuto para abrir el video en ese momento.`;
+  const draw = () => {
+    const term = norm(q.value.trim()); body.textContent = ""; let n = 0;
+    lines.forEach(L => {
+      if (term && !norm(L.txt).includes(term)) return; n++;
+      const row = el("div","tl"); const a = el("a",null,L.ts);
+      if (L.sec != null){ a.href = `${YT}${ytId}?t=${L.sec}`; a.target = "_blank"; a.rel = "noopener"; }
+      const sp = el("span");
+      if (term){ const nt = norm(L.txt); let i = 0, k;
+        while ((k = nt.indexOf(term, i)) !== -1){ sp.append(document.createTextNode(L.txt.slice(i,k)), el("mark",null,L.txt.slice(k,k+term.length))); i = k + term.length; }
+        sp.append(document.createTextNode(L.txt.slice(i)));
+      } else sp.textContent = L.txt;
+      row.append(a, sp); body.append(row);
+    });
+    info.textContent = term ? `${n} línea${n===1?"":"s"} con “${q.value.trim()}”` : base;
+    if (term && !n) body.append(el("p","tx-info","Sin resultados."));
+  };
+  q.oninput = draw; draw(); body.scrollTop = 0;
+}
+
 async function checkAdmin(){
   isAdmin = false;
   if (sb && session){ try { const { data } = await sb.rpc("es_admin"); isAdmin = data === true; } catch(e) {} }
@@ -712,7 +784,7 @@ if (window.supabase && !SUPABASE_URL.startsWith("COLE_")){
     renderAcct(); render();
     showGate((!session && !guest) || mode === "newpass");
     if (s && s.user.id !== before) setTimeout(loadRemote, 0);
-    if ((s?.user?.id) !== before || event === "INITIAL_SESSION") setTimeout(checkAdmin, 0);
+    if ((s?.user?.id) !== before || event === "INITIAL_SESSION"){ setTimeout(checkAdmin, 0); setTimeout(loadTransc, 0); }
   });
   loadAvisos();
   // First paint: show the login screen unless a saved session or the guest choice exists.
