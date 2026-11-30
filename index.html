@@ -198,6 +198,12 @@ table.tbl{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-nume
 .bib-name b{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
 .bib-name span{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .bib-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.guias{border:1px solid var(--line);border-radius:8px;padding:4px 12px;background:var(--bg)}
+.guias h4{margin:8px 0 2px;font:600 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.guias .bib-item{padding:7px 0}
+.guias .bib-item:first-of-type{border-top:0}
+button.btn[aria-expanded] .chev{width:11px;height:11px;transition:transform .15s}
+button.btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
 @media (max-width:520px){.bib-item{flex-wrap:wrap}.bib-actions{flex-basis:100%;justify-content:flex-start;padding-left:28px}}
 .admin-msg.err{color:var(--accent)}
 @media (max-width:520px){
@@ -346,6 +352,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const svg = (paths, vb="0 0 24 24") => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox", vb); s.setAttribute("aria-hidden","true"); s.innerHTML = paths; return s; };
 const ICON_PLAY = '<path d="M7 4.5v15l12-7.5z"/>';
 const ICON_FILE = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>';
+const ICON_BOOK = '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>';
 const ICON_CHECK = '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>';
 
 function stOf(n){ return status[n] || 0; }
@@ -364,13 +371,29 @@ function card(a){
   meta.append(el("span","num",`Clase ${String(a.n).padStart(2,"0")}`), el("span","tag",`Bloque ${a.b}${a.b===1?"":" ≈"}`));
   b.append(meta, el("h3",null,a.t));
   if (a.sub) b.append(el("div","material",a.sub));
-  if (a.v.length){
+  const gs = guiasDe(a.n), nG = gs.reduce((k,s) => k + s.files.length, 0);
+  if (a.v.length || nG){
     const l = el("div","links");
     a.v.forEach(([lab,id]) => { const x = el("a","btn"); x.href = YT+id; x.target = "_blank"; x.rel = "noopener"; x.append(svg(ICON_PLAY), document.createTextNode(lab)); l.append(x); });
     a.v.forEach(([lab,id], i) => { const t = transc.find(x => x.clase === a.n && x.parte === i+1); if (!t) return;
       const x = el("button","btn"); x.type = "button"; x.id = `tx-${a.n}-${i+1}`; x.append(svg(ICON_FILE), document.createTextNode(a.v.length > 1 ? `Transcripción ${lab.toLowerCase()}` : "Transcripción"));
       x.onclick = () => openTransc(t, id); l.append(x); });
+    let panel = null;
+    if (nG){
+      const abierto = openGuias.has(a.n);
+      const g = el("button","btn"); g.type = "button"; g.id = `guias-${a.n}`; g.setAttribute("aria-expanded", String(abierto)); g.setAttribute("aria-controls", `guias-p-${a.n}`);
+      const chev = svg('<path d="M6 9l6 6 6-6"/>'); chev.classList.add("chev");
+      g.append(svg(ICON_BOOK), document.createTextNode(`Guías (${nG})`), chev);
+      g.onclick = () => { openGuias.has(a.n) ? openGuias.delete(a.n) : openGuias.add(a.n); render(); };
+      l.append(g);
+      if (abierto){
+        panel = el("div","guias"); panel.id = `guias-p-${a.n}`;
+        gs.forEach(sc => { panel.append(el("h4",null,bibLabel(sc.carpeta)));
+          sc.files.forEach(f => panel.append(guiaItem(`${BIB}/${sc.carpeta}/${f.name}`, f.name, f.metadata?.size).it)); });
+      }
+    }
     b.append(l);
+    if (panel) b.append(panel);
   }
   if (a.mat){ const m = el("div","material"); m.append(svg(ICON_FILE), el("span",null,a.mat)); b.append(m); }
   if (a.note){ const n = el("div","note"); n.append(el("b",null,a.note.h), document.createTextNode(a.note.txt)); b.append(n); }
@@ -625,15 +648,19 @@ async function openTransc(t, ytId){
 }
 
 // ===== Bibliografía: PDFs en el bucket privado "material/bibliografia/<sección>/" (solo con sesión iniciada) =====
-const BIB = "bibliografia";
-const BIB_SECC = {"rcp-aha-2025":"RCP · AHA 2025", "rcp-ilcor-2025":"RCP · ILCOR 2025 (CoSTR)", "rcp-erc-2025-es":"RCP · ERC 2025 (en español)"};
-const bibLabel = f => BIB_SECC[f] || f.replace(/-/g," ");
+var BIB = "bibliografia";
+// Cada sección se asocia a una clase: las conocidas por esta tabla; las nuevas, por el prefijo "cNN-" de la carpeta.
+const BIB_SECC = {"rcp-aha-2025":{label:"RCP · AHA 2025", clase:1}, "rcp-ilcor-2025":{label:"RCP · ILCOR 2025 (CoSTR)", clase:1}, "rcp-erc-2025-es":{label:"RCP · ERC 2025 (en español)", clase:1}};
+const bibClase = f => BIB_SECC[f]?.clase || (f.match(/^c(\d{2})-/) ? +f.slice(1,3) : null);
+const bibLabel = f => BIB_SECC[f]?.label || f.replace(/^c\d{2}-/,"").replace(/-/g," ");
+function guiasDe(n){ return (bib?.secs || []).filter(s => bibClase(s.carpeta) === n && s.files.length); }
+var openGuias = new Set();
 const bibNombre = n => n.replace(/\.pdf$/i,"").replace(/[-_]+/g," ");
 const fmtMB = b => b >= 1048576 ? `${(b/1048576).toFixed(1).replace(".",",")} MB` : `${Math.max(1,Math.round(b/1024))} KB`;
 const slugArch = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");
-let bib = null, bibMsg = null, bibBusy = false;
+var bib = null, bibMsg = null, bibBusy = false;
 async function loadBib(){
-  if (!sb || !session){ bib = null; renderBib(); return; }
+  if (!sb || !session){ bib = null; renderBib(); render(); return; }
   bib = { loading: true }; renderBib();
   const st = sb.storage.from("material");
   const { data: top, error } = await st.list(BIB, { limit: 100, sortBy: { column: "name", order: "asc" } });
@@ -649,13 +676,22 @@ async function loadBib(){
   secs.sort((a,b) => { const ia = ord.indexOf(a.carpeta), ib = ord.indexOf(b.carpeta);
     return (ia<0?99:ia) - (ib<0?99:ib) || a.carpeta.localeCompare(b.carpeta); });
   bib = { secs };
-  renderBib();
+  renderBib(); render();
 }
 async function abrirBib(path, descargar){
   const w = window.open("", "_blank");
   const { data, error } = await sb.storage.from("material").createSignedUrl(path, 3600, descargar ? { download: true } : undefined);
   if (error || !data){ if (w) w.close(); bibMsg = { err: true, txt: "No se pudo abrir el archivo. Probá de nuevo." }; renderBib(); return; }
   if (w) w.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+}
+function guiaItem(path, nombre, size){
+  const it = el("div","bib-item"); it.append(svg(ICON_FILE));
+  const nm = el("div","bib-name"); nm.append(el("b",null,bibNombre(nombre)), el("span",null, size ? fmtMB(size) : "PDF"));
+  const ac = el("div","bib-actions");
+  const ver = el("button","btn","Ver"); ver.type = "button"; ver.onclick = () => abrirBib(path, false);
+  const dl = el("button","btn","Descargar"); dl.type = "button"; dl.onclick = () => abrirBib(path, true);
+  ac.append(ver, dl); it.append(nm, ac);
+  return { it, ac };
 }
 let bibArmed = null;
 function renderBib(){
@@ -675,12 +711,7 @@ function renderBib(){
     const list = el("div","bib-list");
     s.files.forEach(f => {
       const path = `${BIB}/${s.carpeta}/${f.name}`;
-      const it = el("div","bib-item"); it.append(svg(ICON_FILE));
-      const nm = el("div","bib-name"); nm.append(el("b",null,bibNombre(f.name)), el("span",null, f.metadata?.size ? fmtMB(f.metadata.size) : "PDF"));
-      const ac = el("div","bib-actions");
-      const ver = el("button","btn","Ver"); ver.type = "button"; ver.onclick = () => abrirBib(path, false);
-      const dl = el("button","btn","Descargar"); dl.type = "button"; dl.onclick = () => abrirBib(path, true);
-      ac.append(ver, dl);
+      const { it, ac } = guiaItem(path, f.name, f.metadata?.size);
       if (isAdmin){
         const del = el("button","btn-danger" + (bibArmed === path ? " armed" : ""), bibArmed === path ? "¿Borrar? Tocá de nuevo" : "Borrar"); del.type = "button";
         del.onclick = async () => {
@@ -691,7 +722,7 @@ function renderBib(){
         };
         ac.append(del);
       }
-      it.append(nm, ac); list.append(it);
+      list.append(it);
     });
     p.append(list); sec.append(p);
   });
@@ -705,14 +736,19 @@ function bibUploadPanel(){
   const lbS = el("label",null,"Sección"); const sel = el("select"); sel.id = "bib-secc";
   carpetas.forEach(c => { const o = el("option",null,bibLabel(c)); o.value = c; sel.append(o); });
   const on = el("option",null,"Nueva sección…"); on.value = "__nueva"; sel.append(on); lbS.append(sel);
-  const lbN = el("label",null,"Nombre de la nueva sección (ej.: shock-guias)"); const nueva = el("input"); nueva.id = "bib-nueva"; lbN.append(nueva); lbN.hidden = true;
-  sel.onchange = () => { lbN.hidden = sel.value !== "__nueva"; };
+  const lbN = el("label",null,"Nombre de la nueva sección (ej.: Shock guías)"); const nueva = el("input"); nueva.id = "bib-nueva"; lbN.append(nueva); lbN.hidden = true;
+  const lbC = el("label",null,"Clase donde aparece (botón Guías de la tarjeta)"); const cl = el("select"); cl.id = "bib-clase";
+  const o0 = el("option",null,"Ninguna (solo en Bibliografía)"); o0.value = ""; cl.append(o0);
+  AULAS.forEach(x => { const o = el("option",null,`${String(x.n).padStart(2,"0")} · ${x.t}`); o.value = x.n; cl.append(o); });
+  lbC.append(cl); lbC.hidden = true;
+  sel.onchange = () => { lbN.hidden = lbC.hidden = sel.value !== "__nueva"; };
   const lbF = el("label",null,"Archivos (PDF)"); const inp = el("input"); inp.type = "file"; inp.id = "bib-files"; inp.multiple = true; inp.accept = "application/pdf,.pdf"; lbF.append(inp);
   const act = el("div","actions"); const go = el("button","btn-main", bibBusy ? "Subiendo…" : "Subir"); go.type = "submit"; go.disabled = bibBusy; act.append(go);
-  f.append(lbS, lbN, lbF, act);
+  f.append(lbS, lbN, lbC, lbF, act);
   f.onsubmit = async e => {
     e.preventDefault();
-    const carpeta = sel.value === "__nueva" ? slugArch(nueva.value.trim().toLowerCase()) : sel.value;
+    const base = slugArch(nueva.value.trim().toLowerCase());
+    const carpeta = sel.value === "__nueva" ? (base && cl.value ? `c${String(cl.value).padStart(2,"0")}-${base}` : base) : sel.value;
     if (!carpeta){ bibMsg = { err: true, txt: "Poné un nombre para la sección." }; renderBib(); return; }
     const files = [...inp.files]; if (!files.length){ bibMsg = { err: true, txt: "Elegí al menos un archivo." }; renderBib(); return; }
     bibBusy = true; bibMsg = { txt: `Subiendo ${files.length} archivo${files.length>1?"s":""}…` }; renderBib();
@@ -733,7 +769,7 @@ async function checkAdmin(){
   if (sb && session){ try { const { data } = await sb.rpc("es_admin"); isAdmin = data === true; } catch(e) {} }
   document.getElementById("tab-admin").hidden = !isAdmin;
   if (!isAdmin && tab === "admin") setTab("clases");
-  if (tab === "bib") loadBib();
+  loadBib();
 }
 function setTab(t){
   tab = t;

@@ -81,7 +81,7 @@ Tocá **Seguir sin iniciar sesión**. Podés usar todo igual, pero tu progreso q
 - **Avisos:** correcciones y respuestas de los docentes (como la fe de erratas del torniquete) aparecen dentro de la clase correspondiente.
 - **Mi progreso:** un resumen de cómo vas (ver abajo).
 - **Transcripciones** (con sesión iniciada): el texto de cada video, con búsqueda por palabra y un botón para copiarla entera.
-- **Bibliografía** (con sesión iniciada): las guías y protocolos de referencia (por ahora RCP: AHA, ILCOR y ERC 2025) para ver o descargar en PDF.
+- **Bibliografía** (con sesión iniciada): las guías y protocolos de referencia (por ahora RCP: AHA, ILCOR y ERC 2025) para ver o descargar en PDF. También aparecen en la tarjeta de cada clase, con el botón **Guías**, que se despliega para elegir cuál abrir.
 
 ### La pestaña "Mi progreso"
 
